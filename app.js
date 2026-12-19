@@ -47,7 +47,8 @@ const PROJECTS = [
  {name:"Educational Institute Website",cat:"Education",tag:"Demo concept",desc:"Demo concept: courses, admissions, notices and results for a school or training centre.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#b45309,#facc15)",domain:"demo concept — education"},
  {name:"News Portal",cat:"News",tag:"Demo concept",desc:"Demo concept: fast category pages, breaking-news bar and ad-ready layout for a news site.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#991b1b,#ef4444)",domain:"demo concept — news"},
  {name:"Travel & Tours Website",cat:"Travel",tag:"Demo concept",desc:"Demo concept: tour packages, galleries and booking enquiries for a travel agency.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#0369a1,#2dd4bf)",domain:"demo concept — travel"},
- {name:"Personal Portfolio Website",cat:"Portfolio",tag:"Demo concept",desc:"Demo concept: bold personal brand site with work showcase and contact flow.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#334155,#0ea5e9)",domain:"demo concept — portfolio"}
+ {name:"Personal Portfolio Website",cat:"Portfolio",tag:"Demo concept",desc:"Demo concept: bold personal brand site with work showcase and contact flow.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#334155,#0ea5e9)",domain:"demo concept — portfolio"},
+ {name:"Restaurant & Cafe Website",cat:"Corporate",tag:"Demo concept",desc:"Demo concept: menu, gallery, table enquiry and Messenger ordering for a restaurant or cafe.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#9a3412,#f59e0b)",domain:"demo concept — restaurant"}
 ];
 
 const INDUSTRIES = [
@@ -102,8 +103,7 @@ const COMMITMENTS = [
  ["You approve the design first","No building in the dark. You see and approve the direction, so the final site feels like yours from day one."],
  ["Plain-language updates","We explain progress without jargon. You always know what is done, what is next and what we need from you."],
  ["Training, not lock-in","At handover we show you how to update pages, products and posts yourself. Your website belongs to you."],
- ["Support after launch","Launch day is the start, not the end. Message us on Messenger and a real person from the team replies."],
- ["Built to bring customers","Pretty is not enough. Structure, speed and calls to action are planned around enquiries and orders."]
+ ["Support after launch","Launch day is the start, not the end. Message us on Messenger and a real person from the team replies."]
 ];
 
 const WHY = [
@@ -134,7 +134,9 @@ const FAQS = [
  ["Can my store accept bKash or Nagad?","Yes — we guide you through setting up popular Bangladeshi payment options such as bKash and Nagad, plus card payments where available, and test the full checkout with you."],
  ["Will my site show up on Google?","Every site includes basic on-page SEO and Google setup. For competitive keywords we offer dedicated SEO optimisation with monthly progress summaries."],
  ["Can I update the website myself?","Yes. We build with easy editing in mind and include a handover training session so you can update text, photos, products and posts confidently."],
- ["What do you need from me to start?","Your business name, logo (if you have one), services/products, contact details and any photos. If you are missing pieces, we will guide you — many clients start with just an idea."]
+ ["What do you need from me to start?","Your business name, logo (if you have one), services/products, contact details and any photos. If you are missing pieces, we will guide you — many clients start with just an idea."],
+ ["Do you write the website content for us?","We structure every page and guide you on what to write, and we can polish your draft text so it reads professionally. If you need full copywriting, tell us in the consultation and we will include it in the quote."],
+ ["What if I want changes after launch?","Small text and photo updates you can do yourself after training. Bigger changes — new pages, features or a store — we quote clearly first, then build. Nothing is changed or charged without your approval."]
 ];
 
 const TOOLS = ["WordPress","WooCommerce","React","Node.js","JavaScript","SEO","Google","Meta","Vercel","GitHub"];
@@ -155,7 +157,11 @@ const STORIES = [
  ["Demo concept","Corporate Website","Credibility-first pages that turn B2B visitors into enquiries.","linear-gradient(160deg,#0f766e,#22d3ee)",330],
  ["Demo concept","News Portal","Fast categories and a breaking bar, ready for daily publishing.","linear-gradient(160deg,#991b1b,#ef4444)",275],
  ["Demo concept","Travel Website","Packages and galleries that sell the trip before the enquiry.","linear-gradient(160deg,#0369a1,#2dd4bf)",350],
- ["Demo concept","Education Website","Admissions, courses and notices parents can actually find.","linear-gradient(160deg,#b45309,#f59e0b)",300]
+ ["Demo concept","Education Website","Admissions, courses and notices parents can actually find.","linear-gradient(160deg,#b45309,#f59e0b)",300],
+ ["Demo concept","Restaurant Website","Menus, galleries and Messenger ordering that fill tables.","linear-gradient(160deg,#9a3412,#f59e0b)",345],
+ ["Demo concept","Portfolio Website","A personal brand presented with confidence and clarity.","linear-gradient(160deg,#334155,#0ea5e9)",285],
+ ["Our process","Design Approved First","You see the look and approve it before we build a page.","linear-gradient(160deg,#065f46,#34d399)",335],
+ ["Our process","Launch & Training","Go live knowing how to update your own website.","linear-gradient(160deg,#1e3a8a,#38bdf8)",295]
 ];
 
 /* ---------- RENDER ---------- */
@@ -167,7 +173,7 @@ $("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-ti
 
 /* services */
 $("#servicesGrid").innerHTML = SERVICES.map((s, i) => `
- <button class="service-card reveal" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
+ <button class="service-card reveal tilt" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
    <span class="svc-num"><b>0${i + 1}</b> / 06</span>
    <span class="svc-icon">${ICONS[s.icon]}</span>
    <h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
@@ -216,7 +222,7 @@ function renderPortfolio() {
   const list = filteredProjects();
   const visible = list.slice(0, shown);
   $("#portfolioGrid").innerHTML = visible.map((p, idx) => `
-   <article class="pf-card">
+   <article class="pf-card tilt">
      <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.domain)}</span></div>
      <div class="pf-visual" style="background:${p.grad}">
        <span class="pf-index" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span>
@@ -251,7 +257,7 @@ renderPortfolio();
 
 /* industries */
 $("#industryGrid").innerHTML = INDUSTRIES.map((ind, i) => `
- <button class="industry-card reveal" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
+ <button class="industry-card reveal tilt" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
    <span class="ind-head" style="background:${ind[2]}"><span>${esc(ind[0])}</span></span>
    <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p><span class="ind-more">Get a quote <span class="ind-arrow">→</span></span></span>
  </button>`).join("");
@@ -270,7 +276,7 @@ $("#whyGrid").innerHTML = WHY.map((w, i) =>
 $("#compareGrid").innerHTML = COMPARE.map((c, i) =>
  `<div class="compare-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div></div>`).join("");
 $("#commitmentGrid").innerHTML = COMMITMENTS.map(c =>
- `<article class="commit-card reveal"><div class="stars">★★★★★</div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><footer>— The Webcraft commitment</footer></article>`).join("");
+ `<article class="commit-card reveal"><div class="commit-mark">✓</div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><footer>— The Webcraft commitment</footer></article>`).join("");
 $("#compareToggle").addEventListener("click", e => {
   const extra = $("#compareExtra"), open = extra.hidden;
   extra.hidden = !open;
@@ -281,7 +287,7 @@ $("#compareToggle").addEventListener("click", e => {
 /* pricing */
 const fmt = n => "৳" + n.toLocaleString("en-IN");
 $("#pricingGrid").innerHTML = PLANS.map(p => `
- <article class="price-card reveal${p.featured ? " featured" : ""}">
+ <article class="price-card reveal tilt${p.featured ? " featured" : ""}">
    ${p.featured ? '<span class="pop-tag">★ MOST CHOSEN</span>' : ""}
    <h3>${p.name}</h3><p class="${p.featured ? "" : "sec-sub"}" style="font-size:.9rem">${esc(p.tag)}</p>
    <p class="price-from">Starting from</p>
@@ -686,4 +692,44 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       resizeTimer = setTimeout(build, 160);
     }, { passive: true });
   }
+})();
+
+
+/* ---------- REFERENCE EFFECTS: magnetic, tilt, split-text ---------- */
+(function referenceEffects(){
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  /* split-text word reveal on section headings */
+  $$(".sec-head h2, .faq-layout h2, .cta-band h2, #about h2, #numbers h2").forEach(h=>{
+    if(h.dataset.split) return; h.dataset.split="1"; h.classList.add("split-text");
+    const walk=node=>{ [...node.childNodes].forEach(n=>{
+      if(n.nodeType===3){ const frag=document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(w=>{ if(!w) return;
+          if(/^\s+$/.test(w)) frag.appendChild(document.createTextNode(" "));
+          else { const sp=document.createElement("span"); sp.className="split-word"; sp.textContent=w; frag.appendChild(sp);} });
+        node.replaceChild(frag,n);
+      } else if(n.nodeType===1) walk(n); }); };
+    walk(h);
+    h.querySelectorAll(".split-word").forEach((w,i)=>w.style.transitionDelay=(i*55)+"ms");
+  });
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("split-in"); io.unobserve(e.target);} }),{threshold:.35});
+  $$(".split-text").forEach(h=>io.observe(h));
+  if(reduced || !fine) return;
+  /* magnetic pull: primary buttons + floating buttons */
+  $$(".magnetic, .float-btn, #sideTab").forEach(el=>{
+    el.addEventListener("mousemove",e=>{ const r=el.getBoundingClientRect();
+      const x=(e.clientX-r.left-r.width/2)/r.width, y=(e.clientY-r.top-r.height/2)/r.height;
+      el.style.transform=`translate(${x*10}px,${y*8}px)`; });
+    el.addEventListener("mouseleave",()=>{ el.style.transform=""; });
+  });
+  /* subtle 3D tilt on cards (delegated so re-rendered portfolio works) */
+  document.addEventListener("mousemove",e=>{
+    const card=e.target.closest(".tilt"); if(!card) return;
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-5px)`;
+  });
+  document.addEventListener("mouseout",e=>{
+    const card=e.target.closest(".tilt");
+    if(card && !card.contains(e.relatedTarget)) card.style.transform="";
+  });
 })();
