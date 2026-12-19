@@ -171,15 +171,14 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* tools marquee */
-$("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-tile">${t}</span>`).join("");
+$("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-tile"><i>${t[0]}</i>${t}</span>`).join("");
 
 /* services */
 $("#servicesGrid").innerHTML = SERVICES.map((s, i) => `
  <button class="service-card reveal tilt" data-spotlight style="--d:${i*70}ms" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
-   <span class="svc-num"><b>0${i + 1}</b> / 06</span>
-   <span class="svc-icon">${ICONS[s.icon]}</span>
-   <h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
-   <span class="svc-foot">MORE DETAILS <span class="svc-arrow">→</span></span>
+   <span class="svc-media"><img src="assets/img/svc-${s.id}.svg" alt="${esc(s.name)} preview" loading="lazy"><span class="svc-media-shade"></span><span class="svc-num"><b>0${i + 1}</b> / 06</span><span class="svc-icon">${ICONS[s.icon]}</span></span>
+   <span class="svc-body"><h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
+   <span class="svc-foot">MORE DETAILS <span class="svc-arrow">→</span></span></span>
  </button>`).join("");
 $("#footerServices").innerHTML = SERVICES.map(s => `<li><a href="#services" data-service="${s.id}">${esc(s.name)}</a></li>`).join("");
 
@@ -187,7 +186,7 @@ function openService(id, push = true) {
   const s = SERVICES.find(x => x.id === id); if (!s) return;
   $("#serviceDetailBody").innerHTML = `
    <div class="detail-grid">
-     <div><p class="eyebrow dark">SERVICE</p><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>
+     <div><p class="eyebrow dark">SERVICE</p><h2>${esc(s.name)}</h2><div class="detail-img"><img src="assets/img/svc-${s.id}.svg" alt="${esc(s.name)} preview"></div><p>${esc(s.desc)}</p>
        <div class="btn-row"><button class="btn btn-grad" data-quote-service="${esc(s.name)}">REQUEST A QUOTE</button>
        <a class="btn btn-outline dark-o" href="${CONFIG.messenger}" target="_blank" rel="noopener">FREE CONSULTATION</a></div></div>
      <div>
@@ -227,8 +226,8 @@ function renderPortfolio() {
    <article class="pf-card tilt reveal in" data-spotlight data-lb="${idx}">
      <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.domain)}</span></div>
      <div class="pf-visual" style="background:${p.grad}">
+       <img class="pf-img" src="assets/img/pf-${PROJECTS.indexOf(p) + 1}.svg" alt="${esc(p.name)} website preview" loading="lazy">
        <span class="pf-index" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span>
-       <div class="pf-visual-inner"><strong>${esc(p.name)}</strong><br><small>${esc(p.tag)}</small></div>
        ${p.url && p.url.startsWith("http") ? `<a class="pf-link pf-overlay-pill" href="${p.url}" target="_blank" rel="noopener">Visit live site ↗</a>`
          : p.url ? `<a class="pf-link pf-overlay-pill" href="${p.url}">View project ↗</a>`
          : `<button class="pf-link pf-overlay-pill" data-quote-service="${esc(p.cat)} Website — ${esc(p.name)}">View project ↗</button>`}
@@ -260,19 +259,20 @@ renderPortfolio();
 /* industries */
 $("#industryGrid").innerHTML = INDUSTRIES.map((ind, i) => `
  <button class="industry-card reveal tilt" data-spotlight style="--d:${(i%3)*70}ms" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
-   <span class="ind-head" style="background:${ind[2]}"><span>${esc(ind[0])}</span></span>
+   <span class="ind-head" style="background:${ind[2]}"><img src="assets/img/ind-${i + 1}.svg" alt="${esc(ind[0])} preview" loading="lazy"><span class="ind-head-label">${esc(ind[0])}</span></span>
    <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p><span class="ind-more">Get a quote <span class="ind-arrow">→</span></span></span>
  </button>`).join("");
 
 /* tech wall */
 $("#techRows").innerHTML = TECH_ROWS.map(row =>
- `<div class="tech-row"><div class="tech-track">${[...row, ...row].map(t => `<span class="tech-tile">${t}</span>`).join("")}</div></div>`).join("");
+ `<div class="tech-row"><div class="tech-track">${[...row, ...row].map(t => `<span class="tech-tile"><i>${t[0]}</i>${t}</span>`).join("")}</div></div>`).join("");
 
 /* features / process / why / compare / commitments */
 $("#featuresGrid").innerHTML = FEATURES.map(f =>
  `<div class="feature-card reveal tilt" data-spotlight><div class="f-icon">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("");
+const PROCESS_IMG = ["assets/img/about.svg","assets/img/svc-web.svg","assets/img/svc-fullstack.svg","assets/img/hero.svg"];
 $("#processGrid").innerHTML = PROCESS.map((p, i) =>
- `<div class="process-card reveal"><div class="step-chip ${i % 2 ? "cyan" : "navy"}">0${i + 1}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join("");
+ `<div class="process-card reveal tilt" data-spotlight><div class="process-img"><img src="${PROCESS_IMG[i]}" alt="${esc(p[0])}" loading="lazy"></div><div class="step-chip ${i % 2 ? "cyan" : "navy"}">0${i + 1}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join("");
 $("#whyGrid").innerHTML = WHY.map((w, i) =>
  `<div class="why-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div></div>`).join("");
 $("#compareGrid").innerHTML = COMPARE.map((c, i) =>
@@ -288,8 +288,10 @@ $("#compareToggle").addEventListener("click", e => {
 
 /* pricing */
 const fmt = n => "৳" + n.toLocaleString("en-IN");
+const PLAN_IMG = {basic:"assets/img/ind-1.svg", standard:"assets/img/ecommerce.svg", premium:"assets/img/pf-12.svg"};
 $("#pricingGrid").innerHTML = PLANS.map(p => `
  <article class="price-card reveal tilt${p.featured ? " featured" : ""}">
+   <div class="price-img"><img src="${PLAN_IMG[p.key]}" alt="${p.name} package preview" loading="lazy"></div>
    ${p.featured ? '<span class="pop-tag">★ MOST CHOSEN</span>' : ""}
    <h3>${p.name}</h3><p class="${p.featured ? "" : "sec-sub"}" style="font-size:.9rem">${esc(p.tag)}</p>
    <p class="price-from">Starting from</p>
@@ -327,11 +329,12 @@ $$(".faq-item").forEach(item => {
 });
 
 /* stories + platforms */
-$("#storiesTrack").innerHTML = [...STORIES, ...STORIES].map(s =>
- `<article class="story-tile" tabindex="0" role="button" aria-label="Preview story" style="background:${s[3]};height:${s[4]}px"><small>${esc(s[0])}</small><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></article>`).join("");
+const STORY_IMG = ["pf-2","pf-3","pf-1","pf-4","pf-5","pf-7","pf-8","pf-6","pf-10","pf-9","svc-web","hero"];
+$("#storiesTrack").innerHTML = [...STORIES, ...STORIES].map((s, i) =>
+ `<article class="story-tile" tabindex="0" role="button" aria-label="Preview story" style="background:${s[3]};height:${s[4]}px"><img src="assets/img/${STORY_IMG[i % STORIES.length]}.svg" alt="${esc(s[1])}" loading="lazy"><span class="story-shade"></span><span class="story-copy"><small>${esc(s[0])}</small><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></span></article>`).join("");
 $("#platformRows").innerHTML = PLATFORMS.map(row =>
  `<div class="platform-row"><div class="platform-track">${[...row, ...row].map(p =>
-   p.u ? `<a class="platform-tile" href="${p.u}" target="_blank" rel="noopener">${p.n}</a>` : `<span class="platform-tile">${p.n}</span>`).join("")}</div></div>`).join("");
+   p.u ? `<a class="platform-tile" href="${p.u}" target="_blank" rel="noopener"><i>${p.n[0]}</i>${p.n}</a>` : `<span class="platform-tile"><i>${p.n[0]}</i>${p.n}</span>`).join("")}</div></div>`).join("");
 
 /* CONFIG-driven contact rows (hidden while empty) */
 (function renderConfig() {
@@ -797,7 +800,7 @@ function showLb(i){
   lbIndex = (i + lbItems.length) % lbItems.length;
   const it = lbItems[lbIndex];
   $("#lbVisual").style.background = it.grad;
-  $("#lbVisual").innerHTML = `<strong>${esc(it.title)}</strong>`;
+  $("#lbVisual").innerHTML = it.img ? `<img src="${it.img}" alt="${esc(it.title)} preview">` : `<strong>${esc(it.title)}</strong>`;
   $("#lbCat").textContent = it.cat; $("#lbTitle").textContent = it.title; $("#lbDesc").textContent = it.desc;
   $("#lbActions").innerHTML = (it.url && it.url.startsWith("http")
     ? `<a class="btn btn-grad" href="${it.url}" target="_blank" rel="noopener">Visit live site ↗</a>` : "")
@@ -819,13 +822,13 @@ document.addEventListener("click", e => {
   const card = e.target.closest(".pf-card");
   if (card && !e.target.closest("a,button")){
     const list = filteredProjects();
-    openLb(list.map(p => ({title:p.name, cat:p.cat + " — " + p.label, desc:p.desc, grad:p.grad, url:p.url})), +card.dataset.lb || 0);
+    openLb(list.map(p => ({title:p.name, cat:p.cat + " — " + p.label, desc:p.desc, grad:p.grad, url:p.url, img:`assets/img/pf-${PROJECTS.indexOf(p) + 1}.svg`})), +card.dataset.lb || 0);
     return;
   }
   const tile = e.target.closest(".story-tile");
   if (tile){
     const tiles = $$(".story-tile"); const idx = tiles.indexOf(tile) % STORIES.length;
-    openLb(STORIES.map(s => ({title:s[1], cat:s[0], desc:s[2], grad:s[3], url:""})), idx);
+    openLb(STORIES.map((s, i) => ({title:s[1], cat:s[0], desc:s[2], grad:s[3], url:"", img:`assets/img/${STORY_IMG[i]}.svg`})), idx);
   }
 });
 document.addEventListener("keydown", e => {
