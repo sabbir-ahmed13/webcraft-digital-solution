@@ -569,13 +569,24 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
 })();
 
 (function heroMesh() {
+  /* Reference hero effect, measured live on faraitltd.com 2026-12-20:
+     static 30px dot grid, no lines at rest. Mouse-move / click / idle
+     auto-pulse all trigger the SAME impulse: a dome that pops in at full
+     size (<100ms), radius ~170px, dots pushed radially OUT leaving a
+     ~60px hollow centre, max displacement ~50px, mesh lines + glowing
+     enlarged nodes inside the disc only, then exponential decay
+     (tau ~0.8s, settled by ~1.5-2.5s). No expanding ring, no stacking —
+     each move/click resets the single impulse. Idle: random auto-pulse
+     every ~1-3s. Colours mapped to Webcraft cyan/blue theme. */
   const canvas = document.getElementById("heroMesh");
   const hero = document.querySelector(".hero");
   if (!canvas || !hero) return;
   const ctx = canvas.getContext("2d");
-  let W = 0, H = 0, cols = 0, rows = 0, spacing = 30, points = [], raf = 0, running = false, visible = true;
-  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
-  const ripples = []; // click waves: {x, y, start} — reference hero "dhew" effect
+  let W = 0, H = 0, cols = 0, rows = 0, points = [], raf = 0, running = false, visible = true;
+  const R = 170;                 // impulse radius (px)
+  let impulse = null;            // {x, y, start}
+  let lastUser = 0;              // last pointer interaction time
+  let nextAuto = performance.now() + 1400;
 
   function build() {
     const rect = hero.getBoundingClientRect();
@@ -585,159 +596,110 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    spacing = W < 640 ? 40 : 26;
-    // cap point count for performance on very large screens
-    while ((W / spacing) * (H / spacing) > 1800) spacing += 4;
+    let spacing = 30;
+    while ((W / spacing) * (H / spacing) > 2600) spacing += 3;
     cols = Math.ceil(W / spacing) + 1;
     rows = Math.ceil(H / spacing) + 1;
     points = [];
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++)
-        points.push({ x: c * spacing, y: r * spacing, phase: (c * 12.9898 + r * 78.233) % (Math.PI * 2) });
+        points.push({ x: c * spacing, y: r * spacing });
     canvas.dataset.points = String(points.length);
+    canvas.dataset.spacing = String(spacing);
+  }
+
+  function trigger(x, y, now) {
+    impulse = { x, y, start: now };   // reset, never stack
+    canvas.dataset.impulseClicks = String((+canvas.dataset.impulseClicks || 0) + 1);
   }
 
   function frame(now) {
     if (!running) return;
-    // smooth cursor follow (lerp)
-    if (mouse.active) {
-      mouse.x += (mouse.tx - mouse.x) * 0.12;
-      mouse.y += (mouse.ty - mouse.y) * 0.12;
+    // idle auto-pulse at a random hero point every ~1-3s
+    if (now >= nextAuto && now - lastUser > 1800) {
+      impulse = { x: W * (0.06 + Math.random() * 0.88), y: H * (0.1 + Math.random() * 0.8), start: now };
+      canvas.dataset.autoPulses = String((+canvas.dataset.autoPulses || 0) + 1);
+      nextAuto = now + 1200 + Math.random() * 1800;
     }
-    const R = W < 640 ? 170 : 240;
-    const t = now * 0.001;
-    // prune finished click ripples (wave lives ~2.4s)
-    for (let i = ripples.length - 1; i >= 0; i--)
-      if (now - ripples[i].start > 2400) ripples.splice(i, 1);
+    let amp = 0;
+    if (impulse) {
+      amp = Math.exp(-Math.max(0, now - impulse.start) / 800);
+      if (amp < 0.015) { impulse = null; amp = 0; }
+    }
     const pos = new Array(points.length);
     const glow = new Array(points.length);
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
-      let x = p.x + Math.sin(t * 0.7 + p.phase) * 2;
-      let y = p.y + Math.cos(t * 0.55 + p.phase * 1.3) * 2;
-      let g = 0;
-      if (mouse.active) {
-        // dome/lens warp like the reference: grid bulges around the cursor,
-        // spacing opens up near the centre and lines curve into a sphere
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+      let x = p.x, y = p.y, g = 0;
+      if (impulse && amp > 0) {
+        const dx = p.x - impulse.x, dy = p.y - impulse.y;
         const d = Math.hypot(dx, dy);
         if (d < R && d > 0.01) {
-          const s = d / R;
-          g = Math.pow(1 - s, 1.6);
-          const bulge = Math.sin(s * Math.PI) * 30 + g * 10;
-          x += (dx / d) * bulge;
-          y += (dy / d) * bulge;
-        }
-      }
-      // click ripples ("dhew"): expanding wavefront pushes dots radially
-      for (const rp of ripples) {
-        const age = Math.max(0, (now - rp.start) / 1000);
-        const radius = age * 460;              // wavefront speed px/s
-        const dx = p.x - rp.x, dy = p.y - rp.y;
-        const d = Math.hypot(dx, dy);
-        const band = Math.abs(d - radius);
-        if (band < 110 && d > 0.01) {
-          const fall = Math.exp(-age * 1.35) * (1 - band / 110);
-          const wave = Math.sin((d - radius) / 110 * Math.PI) * 34 * fall;
-          x += (dx / d) * wave;
-          y += (dy / d) * wave;
-          g = Math.max(g, Math.min(1, fall * 1.25));
-        }
-        // inner dome right after the click, like the reference screenshot
-        if (age < 0.9 && d < 190 && d > 0.01) {
-          const s = d / 190;
-          const dome = Math.sin(s * Math.PI) * 26 * (1 - age / 0.9);
-          x += (dx / d) * dome;
-          y += (dy / d) * dome;
-          g = Math.max(g, Math.pow(1 - s, 1.5) * (1 - age / 0.9));
+          const fall = Math.pow(1 - d / R, 2);
+          const disp = 52 * fall * amp;      // pushed radially outward
+          x += (dx / d) * disp;
+          y += (dy / d) * disp;
+          g = Math.min(1, fall * 1.9) * amp; // intensity for size/colour/lines
         }
       }
       pos[i] = { x, y };
       glow[i] = g;
     }
     ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 1;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const i = r * cols + c;
-        const a = pos[i];
-        if (c + 1 < cols) {
-          const b = pos[i + 1], g = Math.max(glow[i], glow[i + 1]);
-          ctx.strokeStyle = `rgba(56,189,248,${0.05 + g * 0.75})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-        if (r + 1 < rows) {
-          const b = pos[i + cols], g = Math.max(glow[i], glow[i + cols]);
-          ctx.strokeStyle = `rgba(56,189,248,${0.05 + g * 0.75})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    // mesh lines ONLY inside the warped disc (none at rest)
+    if (impulse && amp > 0.02) {
+      ctx.lineWidth = 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c, a = pos[i];
+          if (c + 1 < cols) {
+            const g = Math.max(glow[i], glow[i + 1]);
+            if (g > 0.03) {
+              ctx.strokeStyle = `rgba(34,211,238,${g * 0.8})`;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pos[i + 1].x, pos[i + 1].y); ctx.stroke();
+            }
+          }
+          if (r + 1 < rows) {
+            const g = Math.max(glow[i], glow[i + cols]);
+            if (g > 0.03) {
+              ctx.strokeStyle = `rgba(34,211,238,${g * 0.8})`;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pos[i + cols].x, pos[i + cols].y); ctx.stroke();
+            }
+          }
         }
       }
     }
     for (let i = 0; i < points.length; i++) {
       const g = glow[i];
-      // warped nodes glow bright cyan-white and grow, like reference nodes
-      ctx.fillStyle = g > 0.45
-        ? `rgba(224,242,254,${0.55 + g * 0.45})`
-        : `rgba(125,211,252,${0.2 + g * 0.8})`;
+      if (g > 0.5) ctx.fillStyle = `rgba(224,242,254,${0.75 + g * 0.25})`;       // bright core nodes
+      else if (g > 0.12) ctx.fillStyle = `rgba(56,189,248,${0.45 + g * 0.55})`;   // cyan mid
+      else ctx.fillStyle = "rgba(148,163,184,0.42)";                               // resting slate dot
       ctx.beginPath();
-      ctx.arc(pos[i].x, pos[i].y, 1.25 + g * 2.6, 0, Math.PI * 2);
+      ctx.arc(pos[i].x, pos[i].y, 1.1 + g * 1.3, 0, Math.PI * 2);
       ctx.fill();
     }
-    // faint expanding ring on each click wavefront
-    for (const rp of ripples) {
-      const age = Math.max(0, (now - rp.start) / 1000);
-      const radius = age * 460;
-      ctx.strokeStyle = `rgba(34,211,238,${Math.max(0, 0.35 * Math.exp(-age * 1.6))})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    canvas.dataset.ripples = String(ripples.length);
     canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
-    canvas.dataset.mouseActive = mouse.active ? "1" : "0";
+    canvas.dataset.amp = amp.toFixed(3);
     raf = requestAnimationFrame(frame);
   }
 
-  function start() {
-    if (running || reduced) return;
-    running = true;
-    raf = requestAnimationFrame(frame);
-  }
-  function stop() {
-    running = false;
-    cancelAnimationFrame(raf);
-  }
-  function drawStatic() {
-    build();
-    mouse.active = false;
-    running = true;
-    frame(0);
-    stop();
-  }
+  function start() { if (running || reduced) return; running = true; raf = requestAnimationFrame(frame); }
+  function stop() { running = false; cancelAnimationFrame(raf); }
 
   build();
   if (reduced) {
-    drawStatic();
+    running = true; frame(performance.now()); stop();
   } else {
     start();
-    hero.addEventListener("pointermove", e => {
-      const rect = hero.getBoundingClientRect();
-      mouse.tx = e.clientX - rect.left;
-      mouse.ty = e.clientY - rect.top;
-      if (!mouse.active) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
-      mouse.active = true;
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => { mouse.active = false; });
-    // click/tap anywhere in the hero -> ripple wave ("dhew") from that point
-    hero.addEventListener("pointerdown", e => {
+    const onPointer = e => {
       const rect = hero.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      mouse.tx = x; mouse.ty = y; mouse.x = x; mouse.y = y; mouse.active = true;
-      ripples.push({ x, y, start: performance.now() });
-      if (ripples.length > 6) ripples.shift();
-      canvas.dataset.rippleClicks = String((+canvas.dataset.rippleClicks || 0) + 1);
-    }, { passive: true });
+      if (x < 0 || x > rect.width || y < -90 || y > rect.height) return; // header + hero area
+      lastUser = performance.now();
+      trigger(x, Math.max(0, y), lastUser);
+    };
+    document.addEventListener("pointermove", onPointer, { passive: true });
+    document.addEventListener("pointerdown", onPointer, { passive: true });
     new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting;
       if (visible && !document.hidden) start(); else stop();
