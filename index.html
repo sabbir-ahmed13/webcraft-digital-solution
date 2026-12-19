@@ -13,12 +13,13 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261219b">
 </head>
 <body>
 <div id="preloader" aria-hidden="true"><div class="pre-inner"><div class="logo-mark" data-logo></div><div class="pre-name">Webcraft <span>DIGITAL SOLUTION</span></div><div class="pre-line"><i></i></div></div></div>
 <div id="scrollProgress" aria-hidden="true"></div>
+<div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div>
 
 <header class="site-header" id="top">
   <div class="wrap header-in">
@@ -32,25 +33,45 @@
         <button class="nav-link drop-btn" aria-haspopup="true" aria-expanded="false">SERVICES <span class="chev">▾</span></button>
         <div class="mega" role="menu">
           <div class="mega-cols">
-            <div><h4>Build</h4><a href="#" data-service="web">Web Development</a><a href="#" data-service="wordpress">WordPress Development</a><a href="#" data-service="ecommerce">eCommerce Development</a></div>
-            <div><h4>Grow</h4><a href="#" data-service="seo">SEO Optimization</a><a href="#" data-service="marketing">Digital Marketing &amp; Branding</a><a href="#pricing">Website Packages</a></div>
-            <div><h4>Custom</h4><a href="#" data-service="fullstack">Full-Stack / Custom Web Apps</a><a href="#industries">What We Build</a><a href="#process">How We Work</a></div>
+            <div><h4>Web Development</h4>
+              <a href="#" data-service="web"><span class="mm-ico">◈</span>Web Development<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="E-commerce Stores"><span class="mm-ico">🛒</span>E-Commerce Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Corporate Websites"><span class="mm-ico">▦</span>Corporate Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="News Portals"><span class="mm-ico">📰</span>News Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Travel Websites"><span class="mm-ico">✈</span>Travel Agency Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Educational Websites"><span class="mm-ico">🎓</span>Educational Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Custom Web Apps"><span class="mm-ico">⚙</span>Custom Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Portfolio Websites"><span class="mm-ico">✦</span>Portfolio Website<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="Landing Page"><span class="mm-ico">◎</span>Landing Page Design<span class="mm-arrow">→</span></a></div>
+            <div><h4>Software &amp; Apps</h4>
+              <a href="#" data-service="fullstack"><span class="mm-ico">⌘</span>Custom Web Apps<span class="mm-arrow">→</span></a>
+              <a href="#" data-quote-service="ERP / CRM / POS"><span class="mm-ico">▤</span>ERP / CRM / POS<span class="mm-arrow">→</span></a>
+              <a href="#" data-service="wordpress"><span class="mm-ico">W</span>WordPress Development<span class="mm-arrow">→</span></a>
+              <a href="#" data-service="ecommerce"><span class="mm-ico">🛍</span>eCommerce Development<span class="mm-arrow">→</span></a>
+              <a href="#" data-service="seo"><span class="mm-ico">⌕</span>SEO Optimization<span class="mm-arrow">→</span></a>
+              <a href="#" data-service="marketing"><span class="mm-ico">📣</span>Digital Marketing<span class="mm-arrow">→</span></a></div>
+            <div><h4>Quick Links</h4>
+              <a href="#pricing"><span class="mm-ico">৳</span>Website Packages<span class="mm-arrow">→</span></a>
+              <a href="#industries"><span class="mm-ico">▦</span>What We Build<span class="mm-arrow">→</span></a>
+              <a href="#process"><span class="mm-ico">➜</span>How We Work<span class="mm-arrow">→</span></a>
+              <a href="#portfolio"><span class="mm-ico">✦</span>Our Portfolio<span class="mm-arrow">→</span></a>
+              <a href="#faq"><span class="mm-ico">?</span>FAQ<span class="mm-arrow">→</span></a></div>
           </div>
-          <div class="mega-promo"><p class="eyebrow light">Free consultation</p><h4>Not sure what your business needs?</h4><p>Tell us your goal — we will suggest the right website, features and a clear quote. No pressure.</p><button class="btn btn-grad btn-sm" data-open-quote>REQUEST A QUOTE</button></div>
+          <div class="mega-promo"><div class="logo-mark" data-logo></div><p class="eyebrow light">Free consultation</p><h4>Not sure what your business needs?</h4><p>Tell us your goal — we will suggest the right website, features and a clear quote. No pressure.</p><button class="btn btn-grad btn-sm magnetic" data-open-quote>REQUEST A QUOTE</button><button class="mega-talk" data-open-consult>Talk to an expert →</button></div>
         </div>
       </div>
       <div class="nav-item has-drop">
         <button class="nav-link drop-btn" aria-haspopup="true" aria-expanded="false">MEDIA <span class="chev">▾</span></button>
-        <div class="drop" role="menu"><a href="#stories">Success Stories</a><a href="#experience">Client Experience</a><a href="#insights">Our Stack</a><a href="#why">Why Webcraft</a></div>
+        <div class="drop" role="menu"><a href="#stories">Success Stories</a><a href="#experience">Client Experience</a><a href="#insights">Our Stack</a><a href="#why">Why Webcraft</a><a href="#compare">Agency vs Freelancer</a></div>
       </div>
       <a href="#portfolio" class="nav-link">OUR WORK</a>
       <div class="nav-item has-drop">
         <button class="nav-link drop-btn" aria-haspopup="true" aria-expanded="false">PORTFOLIO <span class="chev">▾</span></button>
-        <div class="drop" role="menu"><a href="#portfolio">Portfolio</a><a href="#industries">What We Build</a></div>
+        <div class="drop" role="menu"><a href="#portfolio">Portfolio</a><a href="#industries">What We Build</a><a href="#pricing">Website Packages</a></div>
       </div>
       <div class="nav-item has-drop">
         <button class="nav-link drop-btn" aria-haspopup="true" aria-expanded="false">ABOUT US <span class="chev">▾</span></button>
-        <div class="drop" role="menu"><a href="#about">Who We Are</a><a href="#compare">Agency vs Freelancer</a><a href="#faq">FAQ</a></div>
+        <div class="drop" role="menu"><a href="#about">Who We Are</a><a href="#process">How We Work</a><a href="#compare">Agency vs Freelancer</a><a href="#faq">FAQ</a></div>
       </div>
       <a href="#insights" class="nav-link">BLOG</a>
       <a href="#contact" class="nav-link">CONTACT US</a>
@@ -79,7 +100,8 @@
     <a href="#insights">Blog</a><a href="#contact">Contact Us</a>
   </nav>
   <button class="btn btn-grad btn-block" data-open-quote>REQUEST A QUOTE</button>
-  <a class="btn btn-outline btn-block" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">FREE CONSULTATION ON MESSENGER</a>
+  <button class="btn btn-outline btn-block" data-open-consult>FREE CONSULTATION</button>
+  <div class="mm-foot"><a href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/web_craft_digital_solution" target="_blank" rel="noopener">Instagram</a><a href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">Messenger</a></div>
 </aside>
 
 <main>
@@ -93,7 +115,7 @@
       <p class="lead">We build websites and digital experiences that help businesses grow — fast, mobile-first and made to turn visitors into customers.</p>
       <div class="hero-ctas">
         <button class="btn btn-grad btn-lg magnetic" data-open-quote>REQUEST A QUOTE <span>→</span></button>
-        <a class="btn btn-outline btn-lg" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">FREE CONSULTATION</a>
+        <button class="btn btn-outline btn-lg magnetic" data-open-consult>FREE CONSULTATION</button>
       </div>
       <div class="hero-stats">
         <div><strong><span class="counter" data-target="6">0</span><em>+</em></strong><small>Core<br>Services</small></div>
@@ -118,13 +140,10 @@
       </div>
     </div>
   </div>
+  <div class="wrap hero-logos reveal"><p class="marquee-label light">TOOLS &amp; PLATFORMS WE BUILD WITH</p>
+    <div class="marquee" data-marquee><div class="marquee-track" id="toolsTrack"></div></div></div>
 </section>
 
-<!-- TOOLS MARQUEE -->
-<section class="marquee-sec" aria-label="Tools and platforms we build with">
-  <p class="marquee-label">TOOLS &amp; PLATFORMS WE BUILD WITH</p>
-  <div class="marquee" data-marquee><div class="marquee-track" id="toolsTrack"></div></div>
-</section>
 
 <!-- ABOUT -->
 <section class="section" id="about">
@@ -154,6 +173,7 @@
 
 <!-- SERVICES -->
 <section class="section dark-sec" id="services">
+  <canvas id="svcShader" class="bg-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="sec-head reveal"><p class="eyebrow">What we do</p><h2>Services <span class="grad-text">WE PROVIDE</span></h2><p class="sec-sub">Six core services, one goal: a stronger online presence that brings you customers. Tap any service to see exactly what is included.</p></div>
     <div class="services-grid" id="servicesGrid"></div>
@@ -173,7 +193,7 @@
   <div class="wrap">
     <div class="sec-head reveal"><p class="eyebrow dark">Selected work</p><h2>Work <span class="grad-text">Portfolio</span></h2><p class="sec-sub">Real projects we have built, plus clearly-labelled demo concepts that show what we can build for your industry.</p></div>
     <div class="mini-stats reveal">
-      <div><strong>3</strong><span>Real projects shown</span></div><div><strong>7</strong><span>Demo concepts</span></div><div><strong>9</strong><span>Industries we build for</span></div>
+      <div><strong>3</strong><span>Real projects shown</span></div><div><strong>9</strong><span>Demo concepts</span></div><div><strong>9</strong><span>Industries we build for</span></div>
       <button class="btn btn-navy" id="viewFullPortfolio">VIEW FULL PORTFOLIO</button>
     </div>
     <div class="portfolio-tools reveal">
@@ -325,13 +345,14 @@
 <section class="section" id="contact">
   <div class="wrap">
     <div class="cta-band reveal">
+      <canvas id="ctaCloud" class="bg-canvas" aria-hidden="true"></canvas>
       <div class="dots" aria-hidden="true"></div>
       <p class="eyebrow">LET'S BUILD SOMETHING</p>
       <h2>Have a project in mind?</h2>
       <p>Tell us about your business and what you want your website to do. We will reply with honest advice and a clear quote.</p>
       <div class="btn-row center-row">
         <button class="btn btn-grad btn-lg" data-open-quote>REQUEST A QUOTE</button>
-        <a class="btn btn-outline btn-lg" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">MESSAGE ON MESSENGER</a>
+        <button class="btn btn-outline btn-lg magnetic" data-open-consult>FREE CONSULTATION</button>
       </div>
       <div class="contact-config" id="contactConfig"></div>
     </div>
@@ -340,6 +361,7 @@
 </main>
 
 <footer class="site-footer">
+  <div class="wrap"><div class="footer-cta reveal"><div><p class="eyebrow">FREE CONSULTATION</p><h3>Have a project in mind? Let’s talk — free, no obligation.</h3></div><div class="btn-row"><button class="btn btn-grad magnetic" data-open-quote>REQUEST A QUOTE</button><button class="btn btn-outline magnetic" data-open-consult>FREE CONSULTATION</button></div></div></div>
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="#top"><span class="logo-mark" data-logo></span><span class="brand-text"><strong>Webcraft</strong><small>DIGITAL SOLUTION</small></span></a>
@@ -347,7 +369,7 @@
       <div class="socials">
         <a href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Facebook">f</a>
         <a href="https://www.instagram.com/web_craft_digital_solution" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
-        <a href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Messenger">✉</a>
+        <a href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Messenger">✉</a><a href="#top" aria-label="Back to top">↑</a>
       </div>
     </div>
     <div><h4>IT Services</h4><ul id="footerServices"></ul></div>
@@ -359,13 +381,13 @@
       <li><a href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">Messenger — fastest reply</a></li>
       <li><a href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener">Facebook Page</a></li>
       <li><a href="https://www.instagram.com/web_craft_digital_solution" target="_blank" rel="noopener">Instagram</a></li>
-    </ul><div id="footerConfig"></div></div>
+    </ul><a class="footer-map" href="https://www.google.com/maps/search/?api=1&query=Dhaka+Bangladesh" target="_blank" rel="noopener"><span class="map-pin">📍</span><span><strong>Find us on Google Map</strong><small>Dhaka, Bangladesh — serving clients online, everywhere</small></span></a><div id="footerConfig"></div></div>
   </div>
   <div class="footer-bar"><div class="wrap bar-in"><span>© <span id="year"></span> Webcraft Digital Solution. All rights reserved.</span><span>Your Digital Growth Partner.</span></div></div>
 </footer>
 
 <!-- FLOATING -->
-<button id="sideTab" data-open-quote aria-label="Free consultation">FREE CONSULTATION</button>
+<button id="sideTab" data-open-consult aria-label="Free consultation">FREE CONSULTATION</button>
 <div class="float-stack">
   <a class="float-btn messenger" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Chat on Messenger"><span class="float-tip">Chat on Messenger</span><span class="float-icon" aria-hidden="true">💬</span></a>
   <a class="float-btn facebook" href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Follow on Facebook"><span class="float-tip">Follow on Facebook</span><span class="float-icon" aria-hidden="true">f</span></a>
@@ -393,6 +415,37 @@
   </div>
 </div>
 
+<!-- CONSULTATION MODAL (EN / BN) -->
+<div class="modal-backdrop" id="consultModal" hidden role="dialog" aria-modal="true" aria-labelledby="consultTitle">
+  <div class="modal-card">
+    <button class="modal-close" data-close-consult aria-label="Close consultation form">✕</button>
+    <div class="logo-mark" data-logo></div>
+    <p class="eyebrow dark">FREE CONSULTATION</p>
+    <h3 id="consultTitle">Free Project Consultation</h3>
+    <p class="modal-sub" id="consultSub">Tell us about your project and our team will reach out. Your details are copied and Messenger opens so you can paste &amp; send.</p>
+    <div class="lang-toggle" role="group" aria-label="Language"><button type="button" class="lang-btn active" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="bn">বাংলা</button></div>
+    <form id="consultForm" novalidate>
+      <label><span><span data-i18n="name">Your name</span> *</span><input name="name" type="text" autocomplete="name" placeholder="e.g. Rahim Uddin"><small class="err" data-err="cname"></small></label>
+      <label><span><span data-i18n="phone">Phone / WhatsApp</span> *</span><input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX"><small class="err" data-err="cphone"></small></label>
+      <label><span data-i18n="email">Email (optional)</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label><span data-i18n="service">Select service</span><select name="service" id="consultService"></select></label>
+      <label><span data-i18n="message">Message</span><textarea name="message" rows="3" placeholder="What does your business do?"></textarea></label>
+      <button type="submit" class="btn btn-grad btn-block btn-lg" data-i18n="submit">SUBMIT — SEND VIA MESSENGER →</button>
+      <p class="form-success" id="consultSuccess" hidden>✓ Copied. Messenger is opening — just paste and send.</p>
+      <p class="modal-or">OR</p>
+      <a class="btn btn-navy btn-block" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" data-i18n="direct">Message us directly on Messenger</a>
+    </form>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="modal-backdrop lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Project preview">
+  <button class="modal-close lb-close" data-close-lb aria-label="Close preview">✕</button>
+  <button class="lb-nav lb-prev" aria-label="Previous">‹</button>
+  <figure class="lb-card"><div class="lb-visual" id="lbVisual"></div><figcaption><small id="lbCat"></small><h3 id="lbTitle"></h3><p id="lbDesc"></p><div class="btn-row" id="lbActions"></div></figcaption></figure>
+  <button class="lb-nav lb-next" aria-label="Next">›</button>
+</div>
+
 <!-- STORY MODAL -->
 <div class="modal-backdrop" id="storyModal" hidden role="dialog" aria-modal="true" aria-labelledby="storyTitle">
   <div class="modal-card wide">
@@ -405,6 +458,6 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261219b"></script>
 </body>
 </html>

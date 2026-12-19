@@ -48,7 +48,9 @@ const PROJECTS = [
  {name:"News Portal",cat:"News",tag:"Demo concept",desc:"Demo concept: fast category pages, breaking-news bar and ad-ready layout for a news site.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#991b1b,#ef4444)",domain:"demo concept — news"},
  {name:"Travel & Tours Website",cat:"Travel",tag:"Demo concept",desc:"Demo concept: tour packages, galleries and booking enquiries for a travel agency.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#0369a1,#2dd4bf)",domain:"demo concept — travel"},
  {name:"Personal Portfolio Website",cat:"Portfolio",tag:"Demo concept",desc:"Demo concept: bold personal brand site with work showcase and contact flow.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#334155,#0ea5e9)",domain:"demo concept — portfolio"},
- {name:"Restaurant & Cafe Website",cat:"Corporate",tag:"Demo concept",desc:"Demo concept: menu, gallery, table enquiry and Messenger ordering for a restaurant or cafe.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#9a3412,#f59e0b)",domain:"demo concept — restaurant"}
+ {name:"Restaurant & Cafe Website",cat:"Corporate",tag:"Demo concept",desc:"Demo concept: menu, gallery, table enquiry and Messenger ordering for a restaurant or cafe.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#9a3412,#f59e0b)",domain:"demo concept — restaurant"},
+ {name:"Buying House & Garments Website",cat:"Corporate",tag:"Demo concept",desc:"Demo concept: factory profile, capabilities, compliance and buyer enquiry flow for a garments buying house.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#065f46,#34d399)",domain:"demo concept — buying house"},
+ {name:"ERP / CRM / POS Dashboard",cat:"Web App",tag:"Demo concept",desc:"Demo concept: sales, stock and customer dashboard with roles and reports for a growing business.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#7c2d12,#fb923c)",domain:"demo concept — dashboard"}
 ];
 
 const INDUSTRIES = [
@@ -139,15 +141,15 @@ const FAQS = [
  ["What if I want changes after launch?","Small text and photo updates you can do yourself after training. Bigger changes — new pages, features or a store — we quote clearly first, then build. Nothing is changed or charged without your approval."]
 ];
 
-const TOOLS = ["WordPress","WooCommerce","React","Node.js","JavaScript","SEO","Google","Meta","Vercel","GitHub"];
+const TOOLS = ["WordPress","WooCommerce","React","Node.js","JavaScript","HTML5","CSS3","PHP","MySQL","SEO","Google","Meta","Vercel","GitHub","Figma","Canva"];
 const TECH_ROWS = [
- ["HTML5","CSS3","JavaScript","React","Node.js","WordPress","WooCommerce","PHP"],
- ["MySQL","REST APIs","GitHub","Vercel","Google Analytics","Search Console","Figma","Canva"],
- ["bKash","Nagad","SSL Security","Cloud Hosting","SEO Tools","Meta Business","Messenger","WhatsApp"]
+ ["HTML5","CSS3","JavaScript","React","Node.js","WordPress","WooCommerce","PHP","MySQL","REST APIs","GitHub","Vercel","Figma","Canva","SEO"],
+ ["Google Analytics","Search Console","Google Business","Meta Business","Messenger","WhatsApp","bKash","Nagad","SSL Security","Cloud Hosting","CDN","Speed Tools","Schema","Sitemaps","Backups"],
+ ["Responsive Design","UI / UX","Branding","Landing Pages","eCommerce","Dashboards","Admin Panels","Booking Systems","Portals","Blogs","News Portals","Travel Sites","Education Sites","Portfolios","Corporate Sites"]
 ];
 const PLATFORMS = [
- [{n:"Facebook",u:CONFIG.facebook},{n:"Instagram",u:CONFIG.instagram},{n:"Messenger",u:CONFIG.messenger},{n:"YouTube"},{n:"TikTok"},{n:"Google"}],
- [{n:"WordPress"},{n:"WooCommerce"},{n:"GitHub"},{n:"Vercel"},{n:"Meta Business"},{n:"Google Business"}]
+ [{n:"Facebook",u:CONFIG.facebook},{n:"Instagram",u:CONFIG.instagram},{n:"Messenger",u:CONFIG.messenger},{n:"YouTube"},{n:"TikTok"},{n:"Google"},{n:"Google Business"},{n:"Meta Business"},{n:"WhatsApp"},{n:"LinkedIn"},{n:"Pinterest"},{n:"X (Twitter)"},{n:"Telegram"},{n:"Threads"}],
+ [{n:"WordPress"},{n:"WooCommerce"},{n:"GitHub"},{n:"Vercel"},{n:"Figma"},{n:"Canva"},{n:"Google Analytics"},{n:"Search Console"},{n:"bKash"},{n:"Nagad"},{n:"Cloud Hosting"},{n:"SSL Security"},{n:"React"},{n:"Node.js"}]
 ];
 const STORIES = [
  ["Real project","TaskFlow To-Do Manager","A live, public web app — built, tested and published end to end.","linear-gradient(160deg,#0ea5e9,#1d4ed8)",340],
@@ -173,7 +175,7 @@ $("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-ti
 
 /* services */
 $("#servicesGrid").innerHTML = SERVICES.map((s, i) => `
- <button class="service-card reveal tilt" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
+ <button class="service-card reveal tilt" data-spotlight style="--d:${i*70}ms" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
    <span class="svc-num"><b>0${i + 1}</b> / 06</span>
    <span class="svc-icon">${ICONS[s.icon]}</span>
    <h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
@@ -211,7 +213,7 @@ if (location.hash.startsWith("#service-")) openService(location.hash.slice(9), f
 
 /* portfolio */
 const CATS = ["All", ...new Set(PROJECTS.map(p => p.cat))];
-let activeCat = "All", query = "", shown = 6;
+let activeCat = "All", query = "", shown = 10;
 $("#filterChips").innerHTML = CATS.map(c => `<button class="chip${c === "All" ? " active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 function filteredProjects() {
   return PROJECTS.filter(p =>
@@ -222,7 +224,7 @@ function renderPortfolio() {
   const list = filteredProjects();
   const visible = list.slice(0, shown);
   $("#portfolioGrid").innerHTML = visible.map((p, idx) => `
-   <article class="pf-card tilt">
+   <article class="pf-card tilt reveal in" data-spotlight data-lb="${idx}">
      <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.domain)}</span></div>
      <div class="pf-visual" style="background:${p.grad}">
        <span class="pf-index" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span>
@@ -241,12 +243,12 @@ function renderPortfolio() {
 }
 $("#filterChips").addEventListener("click", e => {
   const chip = e.target.closest("[data-cat]"); if (!chip) return;
-  activeCat = chip.dataset.cat; shown = 6;
+  activeCat = chip.dataset.cat; shown = 10;
   $$("#filterChips .chip").forEach(c => c.classList.toggle("active", c === chip));
   renderPortfolio();
 });
-$("#portfolioSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); shown = 6; renderPortfolio(); });
-$("#loadMoreBtn").addEventListener("click", () => { shown += 6; renderPortfolio(); });
+$("#portfolioSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); shown = 10; renderPortfolio(); });
+$("#loadMoreBtn").addEventListener("click", () => { shown += 10; renderPortfolio(); });
 $("#viewFullPortfolio").addEventListener("click", () => {
   activeCat = "All"; query = ""; $("#portfolioSearch").value = ""; shown = PROJECTS.length;
   $$("#filterChips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "All"));
@@ -257,7 +259,7 @@ renderPortfolio();
 
 /* industries */
 $("#industryGrid").innerHTML = INDUSTRIES.map((ind, i) => `
- <button class="industry-card reveal tilt" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
+ <button class="industry-card reveal tilt" data-spotlight style="--d:${(i%3)*70}ms" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
    <span class="ind-head" style="background:${ind[2]}"><span>${esc(ind[0])}</span></span>
    <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p><span class="ind-more">Get a quote <span class="ind-arrow">→</span></span></span>
  </button>`).join("");
@@ -268,13 +270,13 @@ $("#techRows").innerHTML = TECH_ROWS.map(row =>
 
 /* features / process / why / compare / commitments */
 $("#featuresGrid").innerHTML = FEATURES.map(f =>
- `<div class="feature-card reveal"><div class="f-icon">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("");
+ `<div class="feature-card reveal tilt" data-spotlight><div class="f-icon">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("");
 $("#processGrid").innerHTML = PROCESS.map((p, i) =>
  `<div class="process-card reveal"><div class="step-chip ${i % 2 ? "cyan" : "navy"}">0${i + 1}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join("");
 $("#whyGrid").innerHTML = WHY.map((w, i) =>
  `<div class="why-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div></div>`).join("");
 $("#compareGrid").innerHTML = COMPARE.map((c, i) =>
- `<div class="compare-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div></div>`).join("");
+ `<div class="compare-card reveal tilt" data-spotlight><span class="big-num">0${i + 1}</span><div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div></div>`).join("");
 $("#commitmentGrid").innerHTML = COMMITMENTS.map(c =>
  `<article class="commit-card reveal"><div class="commit-mark">✓</div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><footer>— The Webcraft commitment</footer></article>`).join("");
 $("#compareToggle").addEventListener("click", e => {
@@ -326,7 +328,7 @@ $$(".faq-item").forEach(item => {
 
 /* stories + platforms */
 $("#storiesTrack").innerHTML = [...STORIES, ...STORIES].map(s =>
- `<article class="story-tile" style="background:${s[3]};height:${s[4]}px"><small>${esc(s[0])}</small><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></article>`).join("");
+ `<article class="story-tile" tabindex="0" role="button" aria-label="Preview story" style="background:${s[3]};height:${s[4]}px"><small>${esc(s[0])}</small><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></article>`).join("");
 $("#platformRows").innerHTML = PLATFORMS.map(row =>
  `<div class="platform-row"><div class="platform-track">${[...row, ...row].map(p =>
    p.u ? `<a class="platform-tile" href="${p.u}" target="_blank" rel="noopener">${p.n}</a>` : `<span class="platform-tile">${p.n}</span>`).join("")}</div></div>`).join("");
@@ -541,8 +543,10 @@ const counterObs = new IntersectionObserver(entries => {
 }, { threshold: 0.5 });
 $$(".counter").forEach(el => counterObs.observe(el));
 
-/* preloader */
-addEventListener("load", () => setTimeout(() => $("#preloader").classList.add("done"), reduced ? 50 : 700));
+/* preloader (quick on repeat visit, like reference) */
+const seenPre = (() => { try { const v = sessionStorage.getItem("wc_seen"); sessionStorage.setItem("wc_seen","1"); return !!v; } catch { return false; } })();
+if (seenPre) $("#preloader").classList.add("quick");
+addEventListener("load", () => setTimeout(() => $("#preloader").classList.add("done"), reduced || seenPre ? 50 : 700));
 setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
 
 /* ---------- HERO EFFECTS: crossfade slides + interactive mesh ---------- */
@@ -715,7 +719,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
   $$(".split-text").forEach(h=>io.observe(h));
   if(reduced || !fine) return;
   /* magnetic pull: primary buttons + floating buttons */
-  $$(".magnetic, .float-btn, #sideTab").forEach(el=>{
+  $$(".magnetic, .float-btn, #sideTab, .btn-grad, .btn-navy").forEach(el=>{ el.classList.add("magnetic");
     el.addEventListener("mousemove",e=>{ const r=el.getBoundingClientRect();
       const x=(e.clientX-r.left-r.width/2)/r.width, y=(e.clientY-r.top-r.height/2)/r.height;
       el.style.transform=`translate(${x*10}px,${y*8}px)`; });
@@ -733,3 +737,173 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     if(card && !card.contains(e.relatedTarget)) card.style.transform="";
   });
 })();
+
+/* ---------- SAME-TO-SAME EFFECTS v2: sticky header, consultation popup,
+   lightbox, spotlight hover, custom cursor, shader/cloud canvases ---------- */
+(function stickyHeader(){
+  const header = document.querySelector(".site-header");
+  const onScroll = () => header.classList.toggle("scrolled", scrollY > 40);
+  addEventListener("scroll", onScroll, { passive:true }); onScroll();
+})();
+
+/* consultation popup (EN/BN) — reference has proposal + consultation popups */
+const consultModal = $("#consultModal"), consultForm = $("#consultForm");
+$("#consultService").innerHTML = serviceOptions.map(o => `<option>${esc(o)}</option>`).join("");
+const I18N = {
+  en:{title:"Free Project Consultation",sub:"Tell us about your project and our team will reach out. Your details are copied and Messenger opens so you can paste & send.",name:"Your name",phone:"Phone / WhatsApp",email:"Email (optional)",service:"Select service",message:"Message",submit:"SUBMIT — SEND VIA MESSENGER →",direct:"Message us directly on Messenger"},
+  bn:{title:"ফ্রি আইটি কনসালটেন্সি পেতে আপনার তথ্য প্রদান করুন",sub:"আপনার প্রজেক্ট সম্পর্কে জানান, আমাদের টিম যোগাযোগ করবে। তথ্য কপি হয়ে Messenger খুলবে — পেস্ট করে পাঠিয়ে দিন।",name:"নাম",phone:"ফোন নাম্বার",email:"ইমেইল (ঐচ্ছিক)",service:"সার্ভিস সিলেক্ট করুন",message:"বার্তা",submit:"সাবমিট — Messenger-এ পাঠান →",direct:"সরাসরি Messenger-এ মেসেজ করুন"}
+};
+let consultLang = "en";
+function setConsultLang(lang){
+  consultLang = lang;
+  const t = I18N[lang];
+  $("#consultTitle").textContent = t.title; $("#consultSub").textContent = t.sub;
+  $$("#consultModal [data-i18n]").forEach(el => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
+  $$(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  consultModal.classList.toggle("bn", lang === "bn");
+}
+$$(".lang-btn").forEach(b => b.addEventListener("click", () => setConsultLang(b.dataset.lang)));
+function openConsult(){ closeMobile(); closeStory(); closeQuote(); consultModal.hidden = false; document.body.style.overflow = "hidden"; consultForm.elements.name.focus(); }
+function closeConsult(){ if (!consultModal.hidden){ consultModal.hidden = true; document.body.style.overflow = ""; } }
+document.addEventListener("click", e => { if (e.target.closest("[data-open-consult]")) openConsult(); });
+$$("[data-close-consult]").forEach(b => b.addEventListener("click", closeConsult));
+consultModal.addEventListener("click", e => { if (e.target === consultModal) closeConsult(); });
+consultForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = consultForm.elements, errors = {};
+  if (!f.name.value.trim()) errors.cname = consultLang === "bn" ? "নাম লিখুন।" : "Please enter your name.";
+  if (!/^[+\d][\d\s-]{6,}$/.test(f.phone.value.trim())) errors.cphone = consultLang === "bn" ? "সঠিক ফোন নাম্বার লিখুন।" : "Please enter a valid phone number.";
+  consultForm.querySelector('[data-err="cname"]').textContent = errors.cname || "";
+  consultForm.querySelector('[data-err="cphone"]').textContent = errors.cphone || "";
+  f.name.classList.toggle("invalid", !!errors.cname); f.phone.classList.toggle("invalid", !!errors.cphone);
+  if (Object.keys(errors).length) return;
+  const text = ["Assalamu alaikum Webcraft Digital Solution! I would like a free consultation.",
+    `Name: ${f.name.value.trim()}`, `Phone/WhatsApp: ${f.phone.value.trim()}`,
+    ...(f.email.value.trim() ? [`Email: ${f.email.value.trim()}`] : []),
+    `Service: ${f.service.value}`,
+    ...(f.message.value.trim() ? [`Message: ${f.message.value.trim()}`] : [])].join("\n");
+  try { await navigator.clipboard.writeText(text); } catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {} ta.remove();
+  }
+  $("#consultSuccess").hidden = false;
+  window.open(CONFIG.messenger, "_blank", "noopener");
+});
+
+/* lightbox (glightbox equivalent) for portfolio + stories */
+const lightbox = $("#lightbox");
+let lbItems = [], lbIndex = 0;
+function showLb(i){
+  lbIndex = (i + lbItems.length) % lbItems.length;
+  const it = lbItems[lbIndex];
+  $("#lbVisual").style.background = it.grad;
+  $("#lbVisual").innerHTML = `<strong>${esc(it.title)}</strong>`;
+  $("#lbCat").textContent = it.cat; $("#lbTitle").textContent = it.title; $("#lbDesc").textContent = it.desc;
+  $("#lbActions").innerHTML = (it.url && it.url.startsWith("http")
+    ? `<a class="btn btn-grad" href="${it.url}" target="_blank" rel="noopener">Visit live site ↗</a>` : "")
+    + `<button class="btn btn-navy" data-lb-quote>REQUEST A QUOTE</button>`;
+  $("#lbActions [data-lb-quote]").addEventListener("click", () => { closeLb(); openQuote(it.cat); });
+}
+function openLb(items, i){ lbItems = items; lightbox.hidden = false; document.body.style.overflow = "hidden"; showLb(i); }
+function closeLb(){ if (!lightbox.hidden){ lightbox.hidden = true; document.body.style.overflow = ""; } }
+$$("[data-close-lb]").forEach(b => b.addEventListener("click", closeLb));
+lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLb(); });
+$(".lb-prev").addEventListener("click", () => showLb(lbIndex - 1));
+$(".lb-next").addEventListener("click", () => showLb(lbIndex + 1));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ closeConsult(); closeLb(); }
+  if (!lightbox.hidden && e.key === "ArrowLeft") showLb(lbIndex - 1);
+  if (!lightbox.hidden && e.key === "ArrowRight") showLb(lbIndex + 1);
+});
+document.addEventListener("click", e => {
+  const card = e.target.closest(".pf-card");
+  if (card && !e.target.closest("a,button")){
+    const list = filteredProjects();
+    openLb(list.map(p => ({title:p.name, cat:p.cat + " — " + p.label, desc:p.desc, grad:p.grad, url:p.url})), +card.dataset.lb || 0);
+    return;
+  }
+  const tile = e.target.closest(".story-tile");
+  if (tile){
+    const tiles = $$(".story-tile"); const idx = tiles.indexOf(tile) % STORIES.length;
+    openLb(STORIES.map(s => ({title:s[1], cat:s[0], desc:s[2], grad:s[3], url:""})), idx);
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList?.contains("story-tile")) e.target.click();
+});
+
+/* spotlight hover (reference data-spotlight x20) */
+document.addEventListener("pointermove", e => {
+  const el = e.target.closest("[data-spotlight]"); if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+  el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+}, { passive:true });
+
+/* custom cursor dot + trailing ring (desktop fine pointer only) */
+(function customCursor(){
+  if (reduced || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const dot = $("#cursorDot"), ring = $("#cursorRing");
+  let x = -100, y = -100, rx = -100, ry = -100;
+  document.body.classList.add("has-cursor");
+  addEventListener("pointermove", e => {
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate(${x}px,${y}px)`;
+    ring.classList.toggle("cursor-hover", !!e.target.closest("a,button,.tilt,input,select,textarea,.chip"));
+  }, { passive:true });
+  (function loop(){ rx += (x - rx) * .16; ry += (y - ry) * .16;
+    ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+})();
+
+/* ambient background canvases: services shader + CTA cloud field */
+function ambientCanvas(id, mode){
+  const canvas = document.getElementById(id); if (!canvas) return;
+  const host = canvas.parentElement, ctx = canvas.getContext("2d");
+  let W = 0, H = 0, raf = 0, running = false, visible = false;
+  const mouse = { x:-9999, y:-9999, active:false };
+  const blobs = Array.from({length: mode === "cloud" ? 26 : 40}, (_, i) => ({
+    x: Math.random(), y: Math.random(), r: 40 + Math.random() * 130,
+    vx: (Math.random() - .5) * .00022, vy: (Math.random() - .5) * .00016, p: i * 1.7
+  }));
+  function build(){
+    const r = host.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(now){
+    if (!running) return;
+    const t = now * .001;
+    ctx.clearRect(0, 0, W, H);
+    blobs.forEach(b => {
+      b.x = (b.x + b.vx + 1) % 1; b.y = (b.y + b.vy + 1) % 1;
+      let x = b.x * W + Math.sin(t * .4 + b.p) * 18, y = b.y * H + Math.cos(t * .3 + b.p) * 14;
+      if (mouse.active){
+        const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 240 && d > 1){ const s = (1 - d / 240) * 34; x += dx / d * s; y += dy / d * s; }
+      }
+      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+      const col = mode === "cloud" ? "56,189,248" : "34,211,238";
+      g.addColorStop(0, `rgba(${col},${mode === "cloud" ? .16 : .10})`);
+      g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.fill();
+    });
+    canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
+    raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (!running && !reduced){ running = true; raf = requestAnimationFrame(frame); } }
+  function stop(){ running = false; cancelAnimationFrame(raf); }
+  build();
+  if (reduced){ running = true; frame(0); stop(); return; }
+  host.addEventListener("pointermove", e => {
+    const r = host.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.active = true;
+  }, { passive:true });
+  host.addEventListener("pointerleave", () => mouse.active = false);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; visible && !document.hidden ? start() : stop(); }, { threshold:.02 }).observe(host);
+  document.addEventListener("visibilitychange", () => document.hidden ? stop() : visible && start());
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 160); }, { passive:true });
+}
+ambientCanvas("svcShader", "shader");
+ambientCanvas("ctaCloud", "cloud");
