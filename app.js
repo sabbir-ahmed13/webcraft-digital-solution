@@ -1,0 +1,535 @@
+/* ============================================================
+   WEBCRAFT DIGITAL SOLUTION — EDIT ME
+   Alex: fill phone / whatsapp / email / address / hours when
+   ready (empty rows stay hidden). Confirm prices before launch.
+   ============================================================ */
+const CONFIG = {
+  phone: "",        // e.g. "+880 1XXX-XXXXXX"
+  whatsapp: "",     // e.g. "8801XXXXXXXXX" (digits only)
+  email: "",        // e.g. "hello@yourdomain.com"
+  address: "",      // e.g. "Dhaka, Bangladesh"
+  hours: "",        // e.g. "Sat–Thu, 10am–8pm"
+  messenger: "https://m.me/webcraftdigitalsolution",
+  facebook: "https://www.facebook.com/webcraftdigitalsolution",
+  instagram: "https://www.instagram.com/web_craft_digital_solution",
+  prices: { basic: 25000, standard: 35000, premium: 50000 } // BDT, "starting from" — CONFIRM
+};
+
+const LOGO_SVG = `<svg viewBox="0 0 64 64" role="img" aria-label="Webcraft logo"><defs><linearGradient id="wg${Math.random().toString(36).slice(2,7)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M8 20 L19 48 L27 30" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 30 L35 48 L47 18" fill="none" stroke="#22d3ee" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 Q30 2 55 17" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/><rect x="49" y="6" width="5" height="5" fill="#22d3ee"/><rect x="55" y="12" width="4" height="4" fill="#38bdf8"/><rect x="53" y="20" width="3" height="3" fill="#2563eb"/></svg>`;
+document.querySelectorAll("[data-logo]").forEach(el => el.innerHTML = LOGO_SVG);
+document.getElementById("year").textContent = new Date().getFullYear();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- DATA ---------- */
+const ICONS = {
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg>',
+  wordpress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M5 8l2.5 8L10 9l2.5 7L15 9l2.5 7L20 8"/></svg>',
+  ecommerce:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16l-1.5 9h-13z"/><path d="M4 6L3 3H1"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>',
+  seo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 12.5l2-2 1.8 1.8 2.7-3"/></svg>',
+  fullstack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg>',
+  marketing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11v3l4 1 2 5h2l-1.8-5.2L20 19V5L7 10H3z"/><path d="M20 9a4 4 0 010 6"/></svg>'
+};
+const SERVICES = [
+ {id:"web",name:"Web Development",icon:"web",short:"Fast, modern business websites designed to turn visitors into enquiries.",desc:"A website is your hardest-working salesperson. We design and build fast, mobile-first business websites with clear structure, strong calls to action and content arranged around what your customers actually look for.",deliverables:["Custom homepage + inner pages","Mobile-first responsive design","Contact & enquiry forms","Google Maps & social links","Basic on-page SEO setup","Speed & security hardening","Handover training session"],process:["We learn your business and goals","You approve the design direction","We build and test on real devices","Launch + training + support"]},
+ {id:"wordpress",name:"WordPress Development",icon:"wordpress",short:"Easy-to-manage WordPress sites you can update yourself, without code.",desc:"WordPress powers a huge share of the web for a reason: it is flexible and easy to manage. We build clean, fast WordPress websites with a setup you can update confidently — no page-builder bloat, no mystery plugins.",deliverables:["Custom WordPress theme setup","Easy page & blog editing","Essential plugins configured","Security & backup setup","Speed optimisation","Admin training included"],process:["Plan pages and content together","Design approved by you first","Build, configure and test","Launch + admin training"]},
+ {id:"ecommerce",name:"eCommerce Development",icon:"ecommerce",short:"Online stores with product, cart and checkout flows that make buying easy.",desc:"Sell online with a store that loads fast and checks out smoothly. We build WooCommerce and custom stores with clear product pages, sensible categories and payment options your customers already trust.",deliverables:["Product catalogue & categories","Cart & checkout setup","bKash / Nagad / card payment guidance","Order & stock management","Delivery charge rules","Store management training"],process:["Map products and delivery rules","Approve store design","Build, load products, test orders","Launch + store training"]},
+ {id:"seo",name:"SEO Optimization",icon:"seo",short:"Get found on Google with technical fixes, content structure and local SEO.",desc:"A beautiful website nobody finds is a missed opportunity. We fix the technical foundations, structure your pages around real search terms and set up local visibility so nearby customers find you first.",deliverables:["Technical SEO audit & fixes","Keyword & page structure plan","Titles, meta & headings done right","Google Business Profile guidance","Speed & mobile improvements","Monthly progress summary"],process:["Audit your current presence","Fix foundations first","Optimise key pages","Track, report and improve"]},
+ {id:"fullstack",name:"Full-Stack / Custom Web Apps",icon:"fullstack",short:"Dashboards, portals and custom tools built around your exact workflow.",desc:"When off-the-shelf software does not fit, we build the tool your team actually needs — admin panels, booking systems, member portals and data-driven apps with secure logins and clean interfaces.",deliverables:["Custom UI for your workflow","Secure login & user roles","Database design & APIs","Admin dashboard","Testing before launch","Documentation & training"],process:["Define features and user roles","Prototype the key screens","Build in tested milestones","Launch, train and support"]},
+ {id:"marketing",name:"Digital Marketing & Branding",icon:"marketing",short:"Social presence, content direction and a brand look customers remember.",desc:"Your website works harder when your social pages look consistent and professional. We help with page setup, visual identity direction and content planning that sends the right people to your site.",deliverables:["Facebook & Instagram page polish","Brand colours & visual direction","Content pillars & post planning","Profile, cover & bio optimisation","Campaign landing page advice"],process:["Review your current presence","Set the brand direction","Polish pages and profiles","Plan ongoing content"]}
+];
+
+const PROJECTS = [
+ {name:"Webcraft Digital Solution Website",cat:"Corporate",tag:"Our own agency site",desc:"This very website — dark navy & cyan brand, service pages, portfolio, pricing and a quote flow that lands straight in Messenger.",url:"#top",label:"You are here",grad:"linear-gradient(135deg,#04102e,#2563eb)",domain:"webcraftdigitalsolution"},
+ {name:"TaskFlow To-Do Manager",cat:"Web App",tag:"Live product",desc:"A clean task manager web app with a live public demo — built, tested and published end to end.",url:"https://sabbir-ahmed13.github.io/taskflow-todo-manager/",label:"Visit live site",grad:"linear-gradient(135deg,#0ea5e9,#2563eb)",domain:"sabbir-ahmed13.github.io/taskflow"},
+ {name:"LI Forge — GTA RP Ads Generator",cat:"Web App",tag:"Private client project",desc:"A gated classified-ads generator with Google sign-in, admin approval, live data sync and exact-format ad output. Access is private by design.",url:"",label:"Private client project",grad:"linear-gradient(135deg,#1e1b4b,#7c3aed)",domain:"private client tool"},
+ {name:"Fashion eCommerce Store",cat:"eCommerce",tag:"Demo concept",desc:"Demo concept: product grid, filters, cart and bKash-ready checkout for a clothing brand.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#be185d,#f97316)",domain:"demo concept — eCommerce"},
+ {name:"Corporate Company Website",cat:"Corporate",tag:"Demo concept",desc:"Demo concept: services, team, case studies and enquiry flow for a B2B company.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#0f766e,#22d3ee)",domain:"demo concept — corporate"},
+ {name:"Educational Institute Website",cat:"Education",tag:"Demo concept",desc:"Demo concept: courses, admissions, notices and results for a school or training centre.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#b45309,#facc15)",domain:"demo concept — education"},
+ {name:"News Portal",cat:"News",tag:"Demo concept",desc:"Demo concept: fast category pages, breaking-news bar and ad-ready layout for a news site.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#991b1b,#ef4444)",domain:"demo concept — news"},
+ {name:"Travel & Tours Website",cat:"Travel",tag:"Demo concept",desc:"Demo concept: tour packages, galleries and booking enquiries for a travel agency.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#0369a1,#2dd4bf)",domain:"demo concept — travel"},
+ {name:"Personal Portfolio Website",cat:"Portfolio",tag:"Demo concept",desc:"Demo concept: bold personal brand site with work showcase and contact flow.",url:"",label:"Demo concept",grad:"linear-gradient(135deg,#334155,#0ea5e9)",domain:"demo concept — portfolio"}
+];
+
+const INDUSTRIES = [
+ ["Corporate Websites","Company profiles, services and credibility that wins B2B enquiries.","linear-gradient(135deg,#04102e,#2563eb)"],
+ ["E-commerce Stores","Products, cart, checkout and payments — ready to sell from day one.","linear-gradient(135deg,#be185d,#f97316)"],
+ ["Custom Web Apps","Dashboards, portals and tools shaped around your workflow.","linear-gradient(135deg,#1e1b4b,#7c3aed)"],
+ ["Educational Websites","Courses, admissions, notices and results, easy to update.","linear-gradient(135deg,#b45309,#facc15)"],
+ ["News Portals","Fast, category-rich layouts built for daily publishing.","linear-gradient(135deg,#991b1b,#ef4444)"],
+ ["Travel Websites","Packages, galleries and booking enquiries that convert.","linear-gradient(135deg,#0369a1,#2dd4bf)"],
+ ["Buying House & Garments","Factory profiles, capabilities and buyer enquiry flows.","linear-gradient(135deg,#065f46,#34d399)"],
+ ["Portfolio Websites","Personal brands and creatives, presented beautifully.","linear-gradient(135deg,#334155,#0ea5e9)"],
+ ["ERP / CRM / POS","Business systems that keep sales, stock and customers in sync.","linear-gradient(135deg,#7c2d12,#fb923c)"]
+];
+
+const FEATURES = [
+ ["💰","Fair Price","Clear quote up front. No hidden extras appearing halfway."],
+ ["🔄","Seamless Updates","Progress updates you can actually follow, milestone by milestone."],
+ ["⚡","Great Optimization","Speed and SEO basics handled properly from the start."],
+ ["📈","Business Growth","Every page planned around enquiries, orders and repeat customers."],
+ ["🚀","Fast Hosting Guidance","We help you pick hosting that is quick and fairly priced."],
+ ["🧭","Latest Technology","Modern, maintained tools — nothing abandoned or bloated."],
+ ["🛡️","Proper Security","SSL, updates, backups and sensible access control."],
+ ["🎨","Ultimate Branding","Colours, type and layout that make your business memorable."],
+ ["🛠️","Technical Support","A real person to message after launch, not a ticket void."],
+ ["👥","Expert Team","Design, development and SEO planned together, not in silos."],
+ ["✏️","Easy to Update","Training at handover so you can edit content yourself."],
+ ["📱","Mobile Responsive","Looks and works beautifully on every phone, tablet and desktop."]
+];
+
+const PROCESS = [
+ ["Free consultation & quote","Tell us your goal on Messenger. We reply with honest advice, a clear price and a realistic timeline — free, no obligation."],
+ ["Design you approve first","We design the look and structure first. You review and approve before a single page is built."],
+ ["Development & testing","We build, load your content and test on real phones and browsers. You get progress updates throughout."],
+ ["Launch, training & support","Your site goes live, we train you to update it, and support continues after launch."]
+];
+
+const PLANS = [
+ {key:"basic",name:"Basic",tag:"For new businesses getting online",features:["Up to 5 pages","Mobile-responsive design","Contact form + Messenger link","Basic on-page SEO","Social media links","1 revision round","Handover training"]},
+ {key:"standard",name:"Standard",tag:"For growing businesses that need more",featured:true,features:["Up to 10 pages","Everything in Basic","Blog / news section","Google Maps + Business Profile setup","Speed optimisation","2 revision rounds","1 month launch support"]},
+ {key:"premium",name:"Premium",tag:"For stores & custom requirements",features:["eCommerce or custom features","Everything in Standard","Payment setup guidance (bKash/Nagad/card)","Advanced SEO structure","Analytics setup","3 revision rounds","Priority support"]}
+];
+
+const RINGS = [
+ [100,"Mobile-responsive","Every layout tested on real phone sizes before launch."],
+ [100,"Design approved first","You sign off the look before development begins."],
+ [90,"Speed-first builds","Lean code and optimised images as our build standard."],
+ [100,"Training included","You leave handover knowing how to update your site."]
+];
+
+const COMMITMENTS = [
+ ["Clear pricing, always","The quote you approve is the price you plan around. If scope changes, we discuss it before doing the work — never after."],
+ ["You approve the design first","No building in the dark. You see and approve the direction, so the final site feels like yours from day one."],
+ ["Plain-language updates","We explain progress without jargon. You always know what is done, what is next and what we need from you."],
+ ["Training, not lock-in","At handover we show you how to update pages, products and posts yourself. Your website belongs to you."],
+ ["Support after launch","Launch day is the start, not the end. Message us on Messenger and a real person from the team replies."],
+ ["Built to bring customers","Pretty is not enough. Structure, speed and calls to action are planned around enquiries and orders."]
+];
+
+const WHY = [
+ ["Local understanding, global standards","We know how Bangladeshi customers browse, message and pay — and we build to international design and speed standards."],
+ ["One partner for everything","Website, store, SEO and social presence planned together, so your whole online presence pulls in the same direction."],
+ ["Honest timelines","A basic site targets 7 days once content is ready. Bigger builds get a written milestone plan before we start."],
+ ["You own your website","Domain, hosting and content stay in your name. We document logins and hand everything over properly."]
+];
+
+const COMPARE = [
+ ["Continuity","Your project does not pause because one person is busy or unreachable."],
+ ["Full skill set","Design, development, SEO and content structure covered by one team."],
+ ["Documented handover","Logins, files and decisions recorded — nothing lives only in someone's head."],
+ ["Process & milestones","Clear steps, approvals and timelines instead of open-ended waiting."],
+ ["Support after launch","Updates and fixes follow a process, with someone accountable."],
+ ["Growth thinking","Pages planned for enquiries and sales, not just to look finished."]
+];
+
+const FAQS = [
+ ["How much does a website cost?","It depends on pages and features. Our packages start from the prices shown in the Pricing section, and your free quote confirms the exact figure before you commit to anything."],
+ ["How long will my website take?","A basic business site targets 7 days once your content (text, logo, photos) is ready. eCommerce and custom apps take longer — your quote includes a written timeline."],
+ ["Which technologies do you use?","WordPress/WooCommerce for manageable business and store sites, and modern JavaScript (React, Node.js) for custom web apps. We recommend based on your needs, not our preference."],
+ ["Can you help with domain and hosting?","Yes. We help you choose and set up a domain and hosting in your own name, connect SSL, and configure everything so the site is fast and secure."],
+ ["Will my website be secure?","We set up SSL, keep software updated, use strong access control and configure backups. For stores we also follow payment-provider security guidance."],
+ ["Do you provide support after launch?","Yes — message us on Messenger any time. Packages include launch support, and ongoing care plans can be arranged for updates and small changes."],
+ ["Is the first consultation really free?","Yes. Tell us your goal, and we will suggest the right approach with a clear quote. There is no obligation to proceed."],
+ ["Can you redesign my existing website?","Absolutely. We review what works, keep your valuable content and rankings in mind, and rebuild with a modern, faster, mobile-first design."],
+ ["Can my store accept bKash or Nagad?","Yes — we guide you through setting up popular Bangladeshi payment options such as bKash and Nagad, plus card payments where available, and test the full checkout with you."],
+ ["Will my site show up on Google?","Every site includes basic on-page SEO and Google setup. For competitive keywords we offer dedicated SEO optimisation with monthly progress summaries."],
+ ["Can I update the website myself?","Yes. We build with easy editing in mind and include a handover training session so you can update text, photos, products and posts confidently."],
+ ["What do you need from me to start?","Your business name, logo (if you have one), services/products, contact details and any photos. If you are missing pieces, we will guide you — many clients start with just an idea."]
+];
+
+const TOOLS = ["WordPress","WooCommerce","React","Node.js","JavaScript","SEO","Google","Meta","Vercel","GitHub"];
+const TECH_ROWS = [
+ ["HTML5","CSS3","JavaScript","React","Node.js","WordPress","WooCommerce","PHP"],
+ ["MySQL","REST APIs","GitHub","Vercel","Google Analytics","Search Console","Figma","Canva"],
+ ["bKash","Nagad","SSL Security","Cloud Hosting","SEO Tools","Meta Business","Messenger","WhatsApp"]
+];
+const PLATFORMS = [
+ [{n:"Facebook",u:CONFIG.facebook},{n:"Instagram",u:CONFIG.instagram},{n:"Messenger",u:CONFIG.messenger},{n:"YouTube"},{n:"TikTok"},{n:"Google"}],
+ [{n:"WordPress"},{n:"WooCommerce"},{n:"GitHub"},{n:"Vercel"},{n:"Meta Business"},{n:"Google Business"}]
+];
+const STORIES = [
+ ["Real project","TaskFlow To-Do Manager","A live, public web app — built, tested and published end to end.","linear-gradient(160deg,#0ea5e9,#1d4ed8)",340],
+ ["Client tool","LI Forge Ads Generator","Gated access, admin approval and exact-format output for a working team.","linear-gradient(160deg,#4c1d95,#7c3aed)",280],
+ ["Our site","Webcraft Website","The site you are on — brand, services, portfolio and quote flow in one.","linear-gradient(160deg,#04102e,#0891b2)",360],
+ ["Demo concept","eCommerce Store","Product, cart and checkout flows designed to make buying easy.","linear-gradient(160deg,#be185d,#f97316)",290],
+ ["Demo concept","Corporate Website","Credibility-first pages that turn B2B visitors into enquiries.","linear-gradient(160deg,#0f766e,#22d3ee)",330],
+ ["Demo concept","News Portal","Fast categories and a breaking bar, ready for daily publishing.","linear-gradient(160deg,#991b1b,#ef4444)",275],
+ ["Demo concept","Travel Website","Packages and galleries that sell the trip before the enquiry.","linear-gradient(160deg,#0369a1,#2dd4bf)",350],
+ ["Demo concept","Education Website","Admissions, courses and notices parents can actually find.","linear-gradient(160deg,#b45309,#f59e0b)",300]
+];
+
+/* ---------- RENDER ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* tools marquee */
+$("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-tile">${t}</span>`).join("");
+
+/* services */
+$("#servicesGrid").innerHTML = SERVICES.map((s, i) => `
+ <button class="service-card reveal" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
+   <span class="svc-num">0${i + 1} / 06</span>
+   <span class="svc-icon">${ICONS[s.icon]}</span>
+   <h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
+   <span class="svc-foot">VIEW DETAILS <span class="svc-arrow">→</span></span>
+ </button>`).join("");
+$("#footerServices").innerHTML = SERVICES.map(s => `<li><a href="#services" data-service="${s.id}">${esc(s.name)}</a></li>`).join("");
+
+function openService(id, push = true) {
+  const s = SERVICES.find(x => x.id === id); if (!s) return;
+  $("#serviceDetailBody").innerHTML = `
+   <div class="detail-grid">
+     <div><p class="eyebrow dark">SERVICE</p><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>
+       <div class="btn-row"><button class="btn btn-grad" data-quote-service="${esc(s.name)}">REQUEST A QUOTE</button>
+       <a class="btn btn-outline dark-o" href="${CONFIG.messenger}" target="_blank" rel="noopener">FREE CONSULTATION</a></div></div>
+     <div>
+       <div class="detail-card"><h3>What's included</h3><ul class="check-list">${s.deliverables.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>
+       <div class="detail-card" style="margin-top:20px"><h3>How it works</h3><ol style="padding-left:1.2rem;display:grid;gap:.5rem;font-weight:600">${s.process.map(p => `<li>${esc(p)}</li>`).join("")}</ol></div>
+     </div>
+   </div>`;
+  const sec = $("#serviceDetail"); sec.hidden = false;
+  bindQuoteButtons(sec);
+  sec.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  if (push) history.replaceState(null, "", "#service-" + id);
+}
+$("#serviceBack").addEventListener("click", () => {
+  $("#serviceDetail").hidden = true;
+  history.replaceState(null, "", "#services");
+  $("#services").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+});
+document.addEventListener("click", e => {
+  const link = e.target.closest("[data-service]");
+  if (link) { e.preventDefault(); closeMobile(); openService(link.dataset.service); }
+});
+if (location.hash.startsWith("#service-")) openService(location.hash.slice(9), false);
+
+/* portfolio */
+const CATS = ["All", ...new Set(PROJECTS.map(p => p.cat))];
+let activeCat = "All", query = "", shown = 6;
+$("#filterChips").innerHTML = CATS.map(c => `<button class="chip${c === "All" ? " active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+function filteredProjects() {
+  return PROJECTS.filter(p =>
+    (activeCat === "All" || p.cat === activeCat) &&
+    (p.name + " " + p.cat + " " + p.desc).toLowerCase().includes(query));
+}
+function renderPortfolio() {
+  const list = filteredProjects();
+  const visible = list.slice(0, shown);
+  $("#portfolioGrid").innerHTML = visible.map(p => `
+   <article class="pf-card">
+     <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.domain)}</span></div>
+     <div class="pf-visual" style="background:${p.grad}"><div><strong>${esc(p.name)}</strong><br><small>${esc(p.tag)}</small></div></div>
+     <div class="pf-body"><span class="pf-cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+     ${p.url ? `<a class="pf-link" href="${p.url}" ${p.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${esc(p.label)} →</a>`
+             : `<button class="pf-link ghost" data-quote-service="${esc(p.cat)} Website — ${esc(p.name)}">${esc(p.label)} — get yours →</button>`}
+     </div>
+   </article>`).join("");
+  $("#portfolioEmpty").hidden = list.length > 0;
+  $("#loadMoreBtn").style.display = shown >= list.length ? "none" : "";
+  bindQuoteButtons($("#portfolioGrid"));
+}
+$("#filterChips").addEventListener("click", e => {
+  const chip = e.target.closest("[data-cat]"); if (!chip) return;
+  activeCat = chip.dataset.cat; shown = 6;
+  $$("#filterChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+  renderPortfolio();
+});
+$("#portfolioSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); shown = 6; renderPortfolio(); });
+$("#loadMoreBtn").addEventListener("click", () => { shown += 6; renderPortfolio(); });
+$("#viewFullPortfolio").addEventListener("click", () => {
+  activeCat = "All"; query = ""; $("#portfolioSearch").value = ""; shown = PROJECTS.length;
+  $$("#filterChips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "All"));
+  renderPortfolio();
+  $("#portfolioGrid").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+});
+renderPortfolio();
+
+/* industries */
+$("#industryGrid").innerHTML = INDUSTRIES.map((ind, i) => `
+ <button class="industry-card reveal" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
+   <span class="ind-head" style="background:${ind[2]}"><span>${esc(ind[0])}</span></span>
+   <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p></span>
+ </button>`).join("");
+
+/* tech wall */
+$("#techRows").innerHTML = TECH_ROWS.map(row =>
+ `<div class="tech-row"><div class="tech-track">${[...row, ...row].map(t => `<span class="tech-tile">${t}</span>`).join("")}</div></div>`).join("");
+
+/* features / process / why / compare / commitments */
+$("#featuresGrid").innerHTML = FEATURES.map(f =>
+ `<div class="feature-card reveal"><div class="f-icon">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("");
+$("#processGrid").innerHTML = PROCESS.map((p, i) =>
+ `<div class="process-card reveal"><div class="step-chip ${i % 2 ? "cyan" : "navy"}">0${i + 1}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join("");
+$("#whyGrid").innerHTML = WHY.map((w, i) =>
+ `<div class="why-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div></div>`).join("");
+$("#compareGrid").innerHTML = COMPARE.map((c, i) =>
+ `<div class="compare-card reveal"><span class="big-num">0${i + 1}</span><div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div></div>`).join("");
+$("#commitmentGrid").innerHTML = COMMITMENTS.map(c =>
+ `<article class="commit-card reveal"><div class="stars">★★★★★</div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><footer>— The Webcraft commitment</footer></article>`).join("");
+$("#compareToggle").addEventListener("click", e => {
+  const extra = $("#compareExtra"), open = extra.hidden;
+  extra.hidden = !open;
+  e.currentTarget.textContent = open ? "SHOW LESS" : "READ THE FULL COMPARISON";
+  e.currentTarget.setAttribute("aria-expanded", open);
+});
+
+/* pricing */
+const fmt = n => "৳" + n.toLocaleString("en-IN");
+$("#pricingGrid").innerHTML = PLANS.map(p => `
+ <article class="price-card reveal${p.featured ? " featured" : ""}">
+   ${p.featured ? '<span class="pop-tag">★ MOST CHOSEN</span>' : ""}
+   <h3>${p.name}</h3><p class="${p.featured ? "" : "sec-sub"}" style="font-size:.9rem">${esc(p.tag)}</p>
+   <p class="price-from">Starting from</p>
+   <p class="price-amt">${fmt(CONFIG.prices[p.key])} <small>BDT</small></p>
+   <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+   <button class="btn ${p.featured ? "btn-grad" : "btn-navy"} btn-block" data-quote-service="${p.name} Package (${fmt(CONFIG.prices[p.key])} starting)">CHOOSE ${p.name.toUpperCase()}</button>
+ </article>`).join("");
+
+/* rings */
+const CIRC = 2 * Math.PI * 52;
+$("#ringsGrid").innerHTML = `<svg width="0" height="0"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>` +
+ RINGS.map(r => `
+ <div class="ring-card reveal">
+   <div class="ring"><svg width="118" height="118" viewBox="0 0 118 118">
+     <circle class="track" cx="59" cy="59" r="52" fill="none" stroke-width="9"/>
+     <circle class="bar" cx="59" cy="59" r="52" fill="none" stroke-width="9" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" data-pct="${r[0]}"/>
+   </svg><b><span class="counter" data-target="${r[0]}">0</span>%</b></div>
+   <h3>${esc(r[1])}</h3><p>${esc(r[2])}</p>
+ </div>`).join("");
+
+/* faq */
+$("#faqList").innerHTML = FAQS.map((f, i) => `
+ <div class="faq-item${i === 0 ? " open" : ""}">
+   <button class="faq-q" aria-expanded="${i === 0}">${esc(f[0])}<span class="faq-icon">+</span></button>
+   <div class="faq-a"><p>${esc(f[1])}</p></div>
+ </div>`).join("");
+function sizeFaq(item) {
+  const a = item.querySelector(".faq-a");
+  a.style.maxHeight = item.classList.contains("open") ? a.scrollHeight + "px" : "0px";
+  item.querySelector(".faq-q").setAttribute("aria-expanded", item.classList.contains("open"));
+}
+$$(".faq-item").forEach(item => {
+  sizeFaq(item);
+  item.querySelector(".faq-q").addEventListener("click", () => { item.classList.toggle("open"); sizeFaq(item); });
+});
+
+/* stories + platforms */
+$("#storiesTrack").innerHTML = [...STORIES, ...STORIES].map(s =>
+ `<article class="story-tile" style="background:${s[3]};height:${s[4]}px"><small>${esc(s[0])}</small><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></article>`).join("");
+$("#platformRows").innerHTML = PLATFORMS.map(row =>
+ `<div class="platform-row"><div class="platform-track">${[...row, ...row].map(p =>
+   p.u ? `<a class="platform-tile" href="${p.u}" target="_blank" rel="noopener">${p.n}</a>` : `<span class="platform-tile">${p.n}</span>`).join("")}</div></div>`).join("");
+
+/* CONFIG-driven contact rows (hidden while empty) */
+(function renderConfig() {
+  const rows = [];
+  if (CONFIG.phone) rows.push(`<span>📞 <a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${esc(CONFIG.phone)}</a></span>`);
+  if (CONFIG.whatsapp) rows.push(`<span>💬 <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></span>`);
+  if (CONFIG.email) rows.push(`<span>✉️ <a href="mailto:${CONFIG.email}">${esc(CONFIG.email)}</a></span>`);
+  if (CONFIG.address) rows.push(`<span>📍 ${esc(CONFIG.address)}</span>`);
+  if (CONFIG.hours) rows.push(`<span>🕐 ${esc(CONFIG.hours)}</span>`);
+  $("#contactConfig").innerHTML = rows.join("");
+  $("#footerConfig").innerHTML = rows.length ? `<ul style="margin-top:14px">${rows.map(r => `<li>${r}</li>`).join("")}</ul>` : "";
+})();
+
+/* company profile download (real file via Blob) */
+$("#downloadProfile").addEventListener("click", () => {
+  const lines = [
+    "WEBCRAFT DIGITAL SOLUTION — Company Profile",
+    "Your Digital Growth Partner.",
+    "We build websites and digital experiences that help businesses grow.",
+    "",
+    "SERVICES",
+    ...SERVICES.map(s => `- ${s.name}: ${s.short}`),
+    "",
+    "WHAT WE BUILD",
+    ...INDUSTRIES.map(i => `- ${i[0]}`),
+    "",
+    "PACKAGES (starting from, BDT — final quote confirmed free)",
+    ...PLANS.map(p => `- ${p.name}: ${fmt(CONFIG.prices[p.key])}`),
+    "",
+    "HOW WE WORK",
+    ...PROCESS.map((p, i) => `${i + 1}. ${p[0]} — ${p[1]}`),
+    "",
+    "CONTACT",
+    `Facebook: ${CONFIG.facebook}`,
+    `Instagram: ${CONFIG.instagram}`,
+    `Messenger: ${CONFIG.messenger}`,
+    ...(CONFIG.phone ? [`Phone: ${CONFIG.phone}`] : []),
+    ...(CONFIG.email ? [`Email: ${CONFIG.email}`] : []),
+    ...(CONFIG.address ? [`Address: ${CONFIG.address}`] : []),
+    "",
+    `© ${new Date().getFullYear()} Webcraft Digital Solution`
+  ].join("\n");
+  const blob = new Blob([lines], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "webcraft-digital-solution-company-profile.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ---------- QUOTE MODAL ---------- */
+const quoteModal = $("#quoteModal"), quoteForm = $("#quoteForm");
+const serviceOptions = [...SERVICES.map(s => s.name), ...INDUSTRIES.map(i => i[0]),
+  ...PLANS.map(p => `${p.name} Package`), "Something else / Not sure yet"];
+$("#quoteService").innerHTML = serviceOptions.map(o => `<option>${esc(o)}</option>`).join("");
+let lastFocus = null;
+function openQuote(prefill) {
+  lastFocus = document.activeElement;
+  if (prefill) {
+    const sel = $("#quoteService");
+    if (![...sel.options].some(o => o.value === prefill)) sel.add(new Option(prefill, prefill));
+    sel.value = prefill;
+  }
+  $("#quoteSuccess").hidden = true;
+  quoteModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  quoteForm.elements.name.focus();
+}
+function closeQuote() {
+  quoteModal.hidden = true;
+  document.body.style.overflow = "";
+  if (lastFocus) lastFocus.focus();
+}
+function bindQuoteButtons(root = document) {
+  root.querySelectorAll("[data-open-quote]").forEach(b => { if (!b._bound) { b._bound = 1; b.addEventListener("click", () => { closeMobile(); closeStory(); openQuote(); }); } });
+  root.querySelectorAll("[data-quote-service]").forEach(b => { if (!b._bound) { b._bound = 1; b.addEventListener("click", () => openQuote(b.dataset.quoteService)); } });
+}
+bindQuoteButtons();
+$$("[data-close-quote]").forEach(b => b.addEventListener("click", closeQuote));
+quoteModal.addEventListener("click", e => { if (e.target === quoteModal) closeQuote(); });
+
+quoteForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = quoteForm.elements;
+  const errors = {};
+  if (!f.name.value.trim()) errors.name = "Please enter your name.";
+  if (!/^[+\d][\d\s-]{6,}$/.test(f.phone.value.trim())) errors.phone = "Please enter a valid phone / WhatsApp number.";
+  if (f.email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) errors.email = "That email does not look right.";
+  ["name", "phone", "email"].forEach(k => {
+    f[k].classList.toggle("invalid", !!errors[k]);
+    quoteForm.querySelector(`[data-err="${k}"]`).textContent = errors[k] || "";
+  });
+  if (Object.keys(errors).length) { f[Object.keys(errors)[0]].focus(); return; }
+  const text = [
+    "Assalamu alaikum Webcraft Digital Solution! I would like a quote.",
+    `Name: ${f.name.value.trim()}`,
+    `Phone/WhatsApp: ${f.phone.value.trim()}`,
+    ...(f.email.value.trim() ? [`Email: ${f.email.value.trim()}`] : []),
+    `Service: ${f.service.value}`,
+    ...(f.message.value.trim() ? [`Project details: ${f.message.value.trim()}`] : [])
+  ].join("\n");
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+  }
+  $("#quoteSuccess").hidden = false;
+  window.open(CONFIG.messenger, "_blank", "noopener");
+});
+
+/* ---------- STORY MODAL ---------- */
+const storyModal = $("#storyModal");
+function openStory() { storyModal.hidden = false; document.body.style.overflow = "hidden"; }
+function closeStory() { if (!storyModal.hidden) { storyModal.hidden = true; document.body.style.overflow = ""; } }
+$("#storyBtn").addEventListener("click", openStory);
+$$("[data-story]").forEach(b => b.addEventListener("click", openStory));
+$$("[data-close-story]").forEach(b => b.addEventListener("click", closeStory));
+storyModal.addEventListener("click", e => { if (e.target === storyModal) closeStory(); });
+bindQuoteButtons(storyModal);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeQuote(); closeStory(); closeMobile(); }
+  if (e.key === "Tab" && !quoteModal.hidden) {
+    const els = [...quoteModal.querySelectorAll("button,input,select,textarea,a[href]")].filter(el => !el.disabled && el.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+/* ---------- NAV / MOBILE ---------- */
+$$(".drop-btn").forEach(btn => btn.addEventListener("click", () => {
+  const item = btn.parentElement, was = item.classList.contains("open");
+  $$(".nav-item").forEach(i => { i.classList.remove("open"); i.querySelector(".drop-btn")?.setAttribute("aria-expanded", "false"); });
+  if (!was) { item.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+}));
+document.addEventListener("click", e => {
+  if (!e.target.closest(".nav-item")) $$(".nav-item").forEach(i => i.classList.remove("open"));
+});
+const mobileMenu = $("#mobileMenu"), overlay = $("#mobileOverlay");
+function closeMobile() {
+  mobileMenu.classList.remove("show"); overlay.classList.remove("show");
+  $("#hamburger").setAttribute("aria-expanded", "false");
+  if (quoteModal.hidden && storyModal.hidden) document.body.style.overflow = "";
+}
+$("#hamburger").addEventListener("click", () => {
+  mobileMenu.classList.add("show"); overlay.classList.add("show");
+  $("#hamburger").setAttribute("aria-expanded", "true");
+  document.body.style.overflow = "hidden";
+});
+$("#mmClose").addEventListener("click", closeMobile);
+overlay.addEventListener("click", closeMobile);
+$$("#mobileMenu nav > a").forEach(a => a.addEventListener("click", closeMobile));
+$$(".mm-acc").forEach(btn => btn.addEventListener("click", () => {
+  const sub = btn.nextElementSibling, open = sub.classList.toggle("open");
+  btn.setAttribute("aria-expanded", open);
+  btn.querySelector("span").textContent = open ? "−" : "+";
+}));
+
+/* active nav on scroll */
+const navMap = { top: 0, services: 1, portfolio: 2, about: 3, pricing: 4, insights: 5, contact: 6 };
+const navLinks = $$(".main-nav > .nav-link, .main-nav .drop-btn");
+const sectionObs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting && navMap[en.target.id] !== undefined) {
+      navLinks.forEach((l, i) => l.classList.toggle("active", i === navMap[en.target.id]));
+    }
+  });
+}, { rootMargin: "-40% 0px -55% 0px" });
+["top", "services", "portfolio", "about", "pricing", "insights", "contact"].forEach(id => {
+  const el = document.getElementById(id); if (el) sectionObs.observe(el);
+});
+
+/* ---------- SCROLL FX ---------- */
+const progress = $("#scrollProgress"), backTop = $("#backTop");
+addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - innerHeight;
+  progress.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  backTop.classList.toggle("show", scrollY > 600);
+}, { passive: true });
+backTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
+
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealObs.unobserve(en.target); } });
+}, { threshold: 0.12 });
+$$(".reveal").forEach(el => revealObs.observe(el));
+
+function animateCounter(el) {
+  const target = +el.dataset.target;
+  if (reduced) { el.textContent = target; return; }
+  const start = performance.now(), dur = 1500;
+  (function tick(now) {
+    const p = Math.min((now - start) / dur, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    animateCounter(en.target);
+    const ring = en.target.closest(".ring")?.querySelector(".bar");
+    if (ring) ring.style.strokeDashoffset = CIRC * (1 - (+ring.dataset.pct) / 100);
+    counterObs.unobserve(en.target);
+  });
+}, { threshold: 0.5 });
+$$(".counter").forEach(el => counterObs.observe(el));
+
+/* preloader */
+addEventListener("load", () => setTimeout(() => $("#preloader").classList.add("done"), reduced ? 50 : 700));
+setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
