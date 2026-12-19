@@ -377,3 +377,93 @@ a.platform-tile:hover{filter:none;color:var(--blue);border-color:var(--cyan)}
 *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
 .reveal{opacity:1;transform:none}
 }
+
+/* ===== Reference-matched effects upgrade (Webcraft cyan theme) ===== */
+/* button shine + arrow nudge, nav underline sweep */
+.btn{position:relative;overflow:hidden}
+.btn-grad::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none}
+.btn-grad:hover::after{left:130%}
+.btn span{transition:transform .25s ease}
+.btn:hover span{transform:translateX(3px)}
+.nav-link::after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:.25rem;height:2px;background:var(--grad);border-radius:9px;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.nav-link:hover::after,.nav-link.active::after{transform:scaleX(1)}
+/* 1. interactive hero mesh canvas */
+.hero-mesh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;
+ -webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 42%,#000 55%,transparent 100%);
+ mask-image:radial-gradient(ellipse 92% 88% at 50% 42%,#000 55%,transparent 100%)}
+.hero-grid{z-index:2}
+/* 2. hero crossfade slides + Ken Burns */
+.hero-card{aspect-ratio:16/10}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.hero-slide.active{opacity:1;animation:kenBurns 5.6s ease-out forwards}
+.hero-slide.slide-a{object-position:50% 50%}
+.hero-slide.slide-b{transform-origin:82% 50%;filter:saturate(1.3) brightness(1.07)}
+.hero-slide.slide-c{transform-origin:16% 50%;filter:saturate(1.12) contrast(1.07)}
+@keyframes kenBurns{from{transform:scale(1)}to{transform:scale(1.06)}}
+.play-badge{z-index:3}
+/* 3. play button double pulse rings */
+.play-ring{position:relative;transition:transform .25s ease}
+.play-badge:hover .play-ring,.play-badge:focus-visible .play-ring{transform:scale(1.06)}
+.play-glyph{position:relative;z-index:1}
+.ring-pulse{position:absolute;inset:0;border:2px solid rgba(34,211,238,.75);border-radius:50%;animation:ringPulse 2s ease-out infinite;pointer-events:none}
+.ring-pulse.delay{animation-delay:1s}
+@keyframes ringPulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+/* 8. expertise chips lift + glow */
+.chip-row span{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease;cursor:default}
+.chip-row span:hover{transform:translateY(-3px);border-color:var(--cyan);background:rgba(34,211,238,.18);box-shadow:0 12px 28px rgba(34,211,238,.35)}
+/* 4. ambient dark-section waves + stars */
+.dark-sec{isolation:isolate;overflow:hidden}
+.dark-sec::before{content:"";position:absolute;left:0;right:0;bottom:0;height:260px;z-index:0;pointer-events:none;opacity:.55;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 220' preserveAspectRatio='none'%3E%3Cpath d='M0 105 Q 150 35 300 105 T 600 105 T 900 105 T 1200 105' fill='none' stroke='%2322d3ee' stroke-opacity='.20' stroke-width='1.5'/%3E%3Cpath d='M0 145 Q 150 80 300 145 T 600 145 T 900 145 T 1200 145' fill='none' stroke='%2338bdf8' stroke-opacity='.12' stroke-width='1.5'/%3E%3Cpath d='M0 70 Q 150 10 300 70 T 600 70 T 900 70 T 1200 70' fill='none' stroke='%232563eb' stroke-opacity='.14' stroke-width='1.5'/%3E%3C/svg%3E");
+ background-repeat:repeat-x;background-size:1200px 220px;background-position:0 100%;
+ animation:waveSlide 22s linear infinite alternate}
+.dark-sec::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.32;
+ background-image:radial-gradient(rgba(165,243,252,.8) 1px,transparent 1.6px),radial-gradient(rgba(125,211,252,.55) 1px,transparent 1.6px);
+ background-size:190px 190px,270px 270px;background-position:24px 40px,120px 150px;
+ animation:starTwinkle 5s ease-in-out infinite alternate}
+.dark-sec>*{position:relative;z-index:1}
+@keyframes waveSlide{from{background-position-x:0}to{background-position-x:1200px}}
+@keyframes starTwinkle{from{opacity:.18}to{opacity:.4}}
+/* 6. service cards: tilt icon, top glow line, cyan index + link */
+.service-card{position:relative;overflow:hidden}
+.service-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);box-shadow:0 0 18px rgba(34,211,238,.85);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.service-card:hover::before,.service-card:focus-visible::before{transform:scaleX(1)}
+.svc-num b{font-family:Sora,sans-serif;font-size:1.55rem;line-height:1;color:transparent;-webkit-text-stroke:1.2px rgba(125,211,252,.75);transition:.3s}
+.service-card:hover .svc-num b{color:var(--cyan);-webkit-text-stroke:1.2px var(--cyan);text-shadow:0 0 22px rgba(34,211,238,.65)}
+.service-card:hover .svc-icon{transform:rotate(-6deg) scale(1.06)}
+.service-card:hover .svc-foot{color:var(--cyan)}
+.service-card:hover .svc-arrow{color:#fff}
+/* 5. portfolio hover: zoom, overlay deepen, pill rises, index turns cyan */
+.pf-visual-inner{position:relative;z-index:1;transition:transform .55s ease}
+.pf-card:hover .pf-visual-inner{transform:scale(1.05)}
+.pf-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,23,0) 35%,rgba(2,8,23,.55));opacity:.35;transition:opacity .4s ease;pointer-events:none}
+.pf-card:hover .pf-visual::after,.pf-card:focus-within .pf-visual::after{opacity:1}
+.pf-index{position:absolute;top:12px;right:16px;z-index:2;font-family:Sora,sans-serif;font-weight:800;font-size:1.7rem;line-height:1;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.75);transition:.3s}
+.pf-card:hover .pf-index{color:var(--cyan);-webkit-text-stroke:1.2px var(--cyan);text-shadow:0 0 20px rgba(34,211,238,.7)}
+.pf-overlay-pill{position:absolute;left:16px;bottom:16px;z-index:2;margin:0;border:0;cursor:pointer;font-family:inherit;opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease;box-shadow:0 12px 28px rgba(2,8,23,.45)}
+.pf-card:hover .pf-overlay-pill,.pf-card:focus-within .pf-overlay-pill{opacity:1;transform:translateY(0)}
+.pf-note{display:inline-block;margin-top:12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
+@media(hover:none){.pf-overlay-pill{opacity:1;transform:none}}
+/* 6b. industry cards */
+.ind-head span{transition:transform .5s ease}
+.industry-card:hover .ind-head span{transform:scale(1.07)}
+.ind-num{font-family:Sora,sans-serif;font-size:1.35rem;line-height:1;color:transparent;-webkit-text-stroke:1.1px rgba(8,145,178,.65);transition:.3s}
+.industry-card:hover .ind-num{color:#0891b2;-webkit-text-stroke:1.1px #0891b2}
+.ind-body h3{transition:color .25s ease}
+.industry-card:hover .ind-body h3{color:#0891b2}
+.ind-more{display:inline-flex;align-items:center;gap:.45rem;margin-top:14px;font-weight:800;font-size:.82rem;letter-spacing:.04em;color:var(--blue)}
+.ind-arrow{display:inline-block;transition:transform .3s ease}
+.industry-card:hover .ind-arrow{transform:translateX(6px)}
+/* 7. floating buttons tooltip + wiggle */
+.float-tip{position:absolute;right:calc(100% + 14px);top:50%;transform:translate(10px,-50%);opacity:0;pointer-events:none;white-space:nowrap;background:rgba(4,16,46,.95);color:#e0f2fe;font-size:.8rem;font-weight:700;padding:.55rem .95rem;border-radius:999px;border:1px solid rgba(125,211,252,.45);box-shadow:0 14px 32px rgba(4,16,46,.4);transition:opacity .3s ease,transform .3s ease}
+.float-btn:hover .float-tip,.float-btn:focus-visible .float-tip{opacity:1;transform:translate(0,-50%)}
+.float-icon{display:grid;place-items:center;line-height:1}
+.float-btn:hover .float-icon,.float-btn:focus-visible .float-icon{animation:iconWiggle .55s ease}
+@keyframes iconWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.12)}55%{transform:rotate(10deg) scale(1.12)}80%{transform:rotate(-5deg)}}
+#sideTab{transition:padding .3s ease,box-shadow .3s ease}
+#sideTab:hover{padding-right:17px;box-shadow:-8px 0 32px rgba(34,211,238,.6)}
+@media(prefers-reduced-motion:reduce){
+ .hero-slide{transition:none;animation:none!important}
+ .ring-pulse,.dark-sec::before,.dark-sec::after,.float-btn:hover .float-icon{animation:none!important}
+ .ring-pulse{display:none}
+}

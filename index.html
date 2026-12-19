@@ -78,7 +78,7 @@
 <main>
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><div class="dots"></div><div class="glow g1"></div><div class="glow g2"></div><div class="streak s1"></div><div class="streak s2"></div><div class="watermark">WEBCRAFT</div></div>
+  <div class="hero-bg" aria-hidden="true"><div class="dots"></div><canvas id="heroMesh" class="hero-mesh" aria-hidden="true"></canvas><div class="glow g1"></div><div class="glow g2"></div><div class="streak s1"></div><div class="streak s2"></div><div class="watermark">WEBCRAFT</div></div>
   <div class="wrap hero-grid">
     <div class="hero-copy reveal">
       <p class="eyebrow"><span class="pulse-dot"></span> YOUR DIGITAL GROWTH PARTNER</p>
@@ -98,8 +98,10 @@
     </div>
     <div class="hero-visual reveal">
       <div class="hero-card">
-        <img src="assets/cover.png" alt="Webcraft Digital Solution — web development, WordPress, SEO and full-stack development" class="hero-img">
-        <button class="play-badge" id="storyBtn" aria-label="Watch our story"><span class="play-ring">▶</span><span>Watch our story</span></button>
+        <img src="assets/cover.png" alt="Webcraft Digital Solution — web development, WordPress, SEO and full-stack development" class="hero-slide slide-a active">
+        <img src="assets/cover.png" alt="" aria-hidden="true" class="hero-slide slide-b">
+        <img src="assets/cover.png" alt="" aria-hidden="true" class="hero-slide slide-c">
+        <button class="play-badge" id="storyBtn" aria-label="Watch our story"><span class="play-ring"><i class="ring-pulse"></i><i class="ring-pulse delay"></i><span class="play-glyph">▶</span></span><span>Watch our story</span></button>
       </div>
       <div class="float-badge fb1"><span class="fb-icon">✓</span><div><strong>Delivered on time</strong><small>Clear milestones, no surprises</small></div></div>
       <div class="float-badge fb2"><div class="avatar-stack" aria-hidden="true"><i>W</i><i>D</i><i>S</i><i>+</i></div><div><strong>Businesses growing</strong><small>with Webcraft</small></div></div>
@@ -117,7 +119,7 @@
 <section class="section" id="about">
   <div class="wrap split">
     <div class="about-visual reveal">
-      <div class="about-main"><img src="assets/cover.png" alt="Webcraft Digital Solution brand cover"><button class="play-badge small" data-story aria-label="Our story"><span class="play-ring">▶</span></button></div>
+      <div class="about-main"><img src="assets/cover.png" alt="Webcraft Digital Solution brand cover"><button class="play-badge small" data-story aria-label="Our story"><span class="play-ring"><i class="ring-pulse"></i><i class="ring-pulse delay"></i><span class="play-glyph">▶</span></span></button></div>
       <div class="about-card-mini"><strong>Design first.</strong><span>You approve the look before we build.</span></div>
       <div class="about-badge"><strong>100%</strong><span>Mobile-responsive, every project</span></div>
     </div>
@@ -354,8 +356,8 @@
 <!-- FLOATING -->
 <button id="sideTab" data-open-quote aria-label="Free consultation">FREE CONSULTATION</button>
 <div class="float-stack">
-  <a class="float-btn messenger" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Chat on Messenger">💬</a>
-  <a class="float-btn facebook" href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Facebook page">f</a>
+  <a class="float-btn messenger" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Chat on Messenger"><span class="float-tip">Chat on Messenger</span><span class="float-icon" aria-hidden="true">💬</span></a>
+  <a class="float-btn facebook" href="https://www.facebook.com/webcraftdigitalsolution" target="_blank" rel="noopener" aria-label="Follow on Facebook"><span class="float-tip">Follow on Facebook</span><span class="float-icon" aria-hidden="true">f</span></a>
 </div>
 <button id="backTop" aria-label="Back to top">↑</button>
 

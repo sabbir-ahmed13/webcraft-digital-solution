@@ -168,10 +168,10 @@ $("#toolsTrack").innerHTML = [...TOOLS, ...TOOLS].map(t => `<span class="tool-ti
 /* services */
 $("#servicesGrid").innerHTML = SERVICES.map((s, i) => `
  <button class="service-card reveal" data-service="${s.id}" aria-label="View ${esc(s.name)} details">
-   <span class="svc-num">0${i + 1} / 06</span>
+   <span class="svc-num"><b>0${i + 1}</b> / 06</span>
    <span class="svc-icon">${ICONS[s.icon]}</span>
    <h3>${esc(s.name)}</h3><p>${esc(s.short)}</p>
-   <span class="svc-foot">VIEW DETAILS <span class="svc-arrow">→</span></span>
+   <span class="svc-foot">MORE DETAILS <span class="svc-arrow">→</span></span>
  </button>`).join("");
 $("#footerServices").innerHTML = SERVICES.map(s => `<li><a href="#services" data-service="${s.id}">${esc(s.name)}</a></li>`).join("");
 
@@ -215,13 +215,18 @@ function filteredProjects() {
 function renderPortfolio() {
   const list = filteredProjects();
   const visible = list.slice(0, shown);
-  $("#portfolioGrid").innerHTML = visible.map(p => `
+  $("#portfolioGrid").innerHTML = visible.map((p, idx) => `
    <article class="pf-card">
      <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.domain)}</span></div>
-     <div class="pf-visual" style="background:${p.grad}"><div><strong>${esc(p.name)}</strong><br><small>${esc(p.tag)}</small></div></div>
+     <div class="pf-visual" style="background:${p.grad}">
+       <span class="pf-index" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span>
+       <div class="pf-visual-inner"><strong>${esc(p.name)}</strong><br><small>${esc(p.tag)}</small></div>
+       ${p.url && p.url.startsWith("http") ? `<a class="pf-link pf-overlay-pill" href="${p.url}" target="_blank" rel="noopener">Visit live site ↗</a>`
+         : p.url ? `<a class="pf-link pf-overlay-pill" href="${p.url}">View project ↗</a>`
+         : `<button class="pf-link pf-overlay-pill" data-quote-service="${esc(p.cat)} Website — ${esc(p.name)}">View project ↗</button>`}
+     </div>
      <div class="pf-body"><span class="pf-cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
-     ${p.url ? `<a class="pf-link" href="${p.url}" ${p.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${esc(p.label)} →</a>`
-             : `<button class="pf-link ghost" data-quote-service="${esc(p.cat)} Website — ${esc(p.name)}">${esc(p.label)} — get yours →</button>`}
+     <span class="pf-note">${esc(p.label)}</span>
      </div>
    </article>`).join("");
   $("#portfolioEmpty").hidden = list.length > 0;
@@ -248,7 +253,7 @@ renderPortfolio();
 $("#industryGrid").innerHTML = INDUSTRIES.map((ind, i) => `
  <button class="industry-card reveal" data-quote-service="${esc(ind[0])}" aria-label="Get a quote for ${esc(ind[0])}">
    <span class="ind-head" style="background:${ind[2]}"><span>${esc(ind[0])}</span></span>
-   <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p></span>
+   <span class="ind-body" style="display:block"><span class="ind-num">0${i + 1}</span><h3>${esc(ind[0])}</h3><p>${esc(ind[1])}</p><span class="ind-more">Get a quote <span class="ind-arrow">→</span></span></span>
  </button>`).join("");
 
 /* tech wall */
@@ -533,3 +538,152 @@ $$(".counter").forEach(el => counterObs.observe(el));
 /* preloader */
 addEventListener("load", () => setTimeout(() => $("#preloader").classList.add("done"), reduced ? 50 : 700));
 setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
+
+/* ---------- HERO EFFECTS: crossfade slides + interactive mesh ---------- */
+(function heroSlides() {
+  const slides = $$(".hero-slide");
+  if (slides.length < 2 || reduced) return;
+  let current = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    slides[current].classList.remove("active");
+    current = (current + 1) % slides.length;
+    const next = slides[current];
+    next.classList.remove("active");
+    void next.offsetWidth; // restart Ken Burns
+    next.classList.add("active");
+  }, 5000);
+})();
+
+(function heroMesh() {
+  const canvas = document.getElementById("heroMesh");
+  const hero = document.querySelector(".hero");
+  if (!canvas || !hero) return;
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, cols = 0, rows = 0, spacing = 30, points = [], raf = 0, running = false, visible = true;
+  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+  function build() {
+    const rect = hero.getBoundingClientRect();
+    W = Math.max(1, Math.round(rect.width));
+    H = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    spacing = W < 640 ? 46 : 30;
+    // cap point count for performance on very large screens
+    while ((W / spacing) * (H / spacing) > 1800) spacing += 4;
+    cols = Math.ceil(W / spacing) + 1;
+    rows = Math.ceil(H / spacing) + 1;
+    points = [];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        points.push({ x: c * spacing, y: r * spacing, phase: (c * 12.9898 + r * 78.233) % (Math.PI * 2) });
+    canvas.dataset.points = String(points.length);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    // smooth cursor follow (lerp)
+    if (mouse.active) {
+      mouse.x += (mouse.tx - mouse.x) * 0.12;
+      mouse.y += (mouse.ty - mouse.y) * 0.12;
+    }
+    const R = W < 640 ? 160 : 220;
+    const t = now * 0.001;
+    const pos = new Array(points.length);
+    const glow = new Array(points.length);
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      let x = p.x + Math.sin(t * 0.7 + p.phase) * 3;
+      let y = p.y + Math.cos(t * 0.55 + p.phase * 1.3) * 3;
+      let g = 0;
+      if (mouse.active) {
+        const dx = mouse.x - p.x, dy = mouse.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d < R && d > 0.01) {
+          const s = 1 - d / R;
+          g = s * s;
+          const pull = g * 16; // warp toward cursor
+          x += (dx / d) * pull;
+          y += (dy / d) * pull;
+        }
+      }
+      pos[i] = { x, y };
+      glow[i] = g;
+    }
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        const a = pos[i];
+        if (c + 1 < cols) {
+          const b = pos[i + 1], g = Math.max(glow[i], glow[i + 1]);
+          ctx.strokeStyle = `rgba(56,189,248,${0.055 + g * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        if (r + 1 < rows) {
+          const b = pos[i + cols], g = Math.max(glow[i], glow[i + cols]);
+          ctx.strokeStyle = `rgba(56,189,248,${0.055 + g * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    for (let i = 0; i < points.length; i++) {
+      const g = glow[i];
+      ctx.fillStyle = `rgba(125,211,252,${0.17 + g * 0.83})`;
+      ctx.beginPath();
+      ctx.arc(pos[i].x, pos[i].y, 1.3 + g * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
+    canvas.dataset.mouseActive = mouse.active ? "1" : "0";
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running || reduced) return;
+    running = true;
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+    cancelAnimationFrame(raf);
+  }
+  function drawStatic() {
+    build();
+    mouse.active = false;
+    running = true;
+    frame(0);
+    stop();
+  }
+
+  build();
+  if (reduced) {
+    drawStatic();
+  } else {
+    start();
+    hero.addEventListener("pointermove", e => {
+      const rect = hero.getBoundingClientRect();
+      mouse.tx = e.clientX - rect.left;
+      mouse.ty = e.clientY - rect.top;
+      if (!mouse.active) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+      mouse.active = true;
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { mouse.active = false; });
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      if (visible && !document.hidden) start(); else stop();
+    }, { threshold: 0.02 }).observe(hero);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop(); else if (visible) start();
+    });
+    let resizeTimer;
+    addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(build, 160);
+    }, { passive: true });
+  }
+})();
