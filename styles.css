@@ -759,3 +759,9 @@ main section:not(.dark-sec):not(.hero){background-image:radial-gradient(720px 38
 .ind-head .ind-head-label{position:absolute;left:20px;bottom:16px;z-index:2}
 .fb2{bottom:64px;left:-26px}
 @media (max-width:640px){.fb2{bottom:118px;left:8px}.eyebrow{letter-spacing:.16em}.hero .eyebrow{flex-wrap:nowrap;white-space:nowrap;font-size:.68rem}}
+
+/* hero click-ripple pass: badge clear of live-preview bar, canvas above glow */
+.fb2{bottom:132px;left:-26px;z-index:5}
+.fb1{z-index:5}
+.hero-mesh{z-index:1}
+@media (max-width:640px){.fb2{bottom:150px;left:8px}}

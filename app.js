@@ -575,6 +575,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0, cols = 0, rows = 0, spacing = 30, points = [], raf = 0, running = false, visible = true;
   const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+  const ripples = []; // click waves: {x, y, start} — reference hero "dhew" effect
 
   function build() {
     const rect = hero.getBoundingClientRect();
@@ -584,7 +585,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    spacing = W < 640 ? 46 : 30;
+    spacing = W < 640 ? 40 : 26;
     // cap point count for performance on very large screens
     while ((W / spacing) * (H / spacing) > 1800) spacing += 4;
     cols = Math.ceil(W / spacing) + 1;
@@ -603,24 +604,52 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       mouse.x += (mouse.tx - mouse.x) * 0.12;
       mouse.y += (mouse.ty - mouse.y) * 0.12;
     }
-    const R = W < 640 ? 160 : 220;
+    const R = W < 640 ? 170 : 240;
     const t = now * 0.001;
+    // prune finished click ripples (wave lives ~2.4s)
+    for (let i = ripples.length - 1; i >= 0; i--)
+      if (now - ripples[i].start > 2400) ripples.splice(i, 1);
     const pos = new Array(points.length);
     const glow = new Array(points.length);
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
-      let x = p.x + Math.sin(t * 0.7 + p.phase) * 3;
-      let y = p.y + Math.cos(t * 0.55 + p.phase * 1.3) * 3;
+      let x = p.x + Math.sin(t * 0.7 + p.phase) * 2;
+      let y = p.y + Math.cos(t * 0.55 + p.phase * 1.3) * 2;
       let g = 0;
       if (mouse.active) {
-        const dx = mouse.x - p.x, dy = mouse.y - p.y;
+        // dome/lens warp like the reference: grid bulges around the cursor,
+        // spacing opens up near the centre and lines curve into a sphere
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
         const d = Math.hypot(dx, dy);
         if (d < R && d > 0.01) {
-          const s = 1 - d / R;
-          g = s * s;
-          const pull = g * 16; // warp toward cursor
-          x += (dx / d) * pull;
-          y += (dy / d) * pull;
+          const s = d / R;
+          g = Math.pow(1 - s, 1.6);
+          const bulge = Math.sin(s * Math.PI) * 30 + g * 10;
+          x += (dx / d) * bulge;
+          y += (dy / d) * bulge;
+        }
+      }
+      // click ripples ("dhew"): expanding wavefront pushes dots radially
+      for (const rp of ripples) {
+        const age = Math.max(0, (now - rp.start) / 1000);
+        const radius = age * 460;              // wavefront speed px/s
+        const dx = p.x - rp.x, dy = p.y - rp.y;
+        const d = Math.hypot(dx, dy);
+        const band = Math.abs(d - radius);
+        if (band < 110 && d > 0.01) {
+          const fall = Math.exp(-age * 1.35) * (1 - band / 110);
+          const wave = Math.sin((d - radius) / 110 * Math.PI) * 34 * fall;
+          x += (dx / d) * wave;
+          y += (dy / d) * wave;
+          g = Math.max(g, Math.min(1, fall * 1.25));
+        }
+        // inner dome right after the click, like the reference screenshot
+        if (age < 0.9 && d < 190 && d > 0.01) {
+          const s = d / 190;
+          const dome = Math.sin(s * Math.PI) * 26 * (1 - age / 0.9);
+          x += (dx / d) * dome;
+          y += (dy / d) * dome;
+          g = Math.max(g, Math.pow(1 - s, 1.5) * (1 - age / 0.9));
         }
       }
       pos[i] = { x, y };
@@ -634,23 +663,37 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
         const a = pos[i];
         if (c + 1 < cols) {
           const b = pos[i + 1], g = Math.max(glow[i], glow[i + 1]);
-          ctx.strokeStyle = `rgba(56,189,248,${0.055 + g * 0.5})`;
+          ctx.strokeStyle = `rgba(56,189,248,${0.05 + g * 0.75})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
         if (r + 1 < rows) {
           const b = pos[i + cols], g = Math.max(glow[i], glow[i + cols]);
-          ctx.strokeStyle = `rgba(56,189,248,${0.055 + g * 0.5})`;
+          ctx.strokeStyle = `rgba(56,189,248,${0.05 + g * 0.75})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
     }
     for (let i = 0; i < points.length; i++) {
       const g = glow[i];
-      ctx.fillStyle = `rgba(125,211,252,${0.17 + g * 0.83})`;
+      // warped nodes glow bright cyan-white and grow, like reference nodes
+      ctx.fillStyle = g > 0.45
+        ? `rgba(224,242,254,${0.55 + g * 0.45})`
+        : `rgba(125,211,252,${0.2 + g * 0.8})`;
       ctx.beginPath();
-      ctx.arc(pos[i].x, pos[i].y, 1.3 + g * 1.6, 0, Math.PI * 2);
+      ctx.arc(pos[i].x, pos[i].y, 1.25 + g * 2.6, 0, Math.PI * 2);
       ctx.fill();
     }
+    // faint expanding ring on each click wavefront
+    for (const rp of ripples) {
+      const age = Math.max(0, (now - rp.start) / 1000);
+      const radius = age * 460;
+      ctx.strokeStyle = `rgba(34,211,238,${Math.max(0, 0.35 * Math.exp(-age * 1.6))})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    canvas.dataset.ripples = String(ripples.length);
     canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
     canvas.dataset.mouseActive = mouse.active ? "1" : "0";
     raf = requestAnimationFrame(frame);
@@ -686,6 +729,15 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       mouse.active = true;
     }, { passive: true });
     hero.addEventListener("pointerleave", () => { mouse.active = false; });
+    // click/tap anywhere in the hero -> ripple wave ("dhew") from that point
+    hero.addEventListener("pointerdown", e => {
+      const rect = hero.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      mouse.tx = x; mouse.ty = y; mouse.x = x; mouse.y = y; mouse.active = true;
+      ripples.push({ x, y, start: performance.now() });
+      if (ripples.length > 6) ripples.shift();
+      canvas.dataset.rippleClicks = String((+canvas.dataset.rippleClicks || 0) + 1);
+    }, { passive: true });
     new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting;
       if (visible && !document.hidden) start(); else stop();
