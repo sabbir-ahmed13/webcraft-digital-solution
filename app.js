@@ -976,3 +976,30 @@ function ambientCanvas(id, mode){
 }
 ambientCanvas("svcShader", "shader");
 ambientCanvas("ctaCloud", "cloud");
+
+/* ---------- BUTTERY SMOOTH SCROLLING (inertia wheel, desktop) ---------- */
+(function smoothScroll(){
+  if (reduced || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  document.documentElement.style.scrollBehavior = "auto";
+  let target = scrollY, current = scrollY, raf = null, animating = false;
+  const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  function step(){
+    current += (target - current) * 0.085;
+    if (Math.abs(target - current) < 0.5){ current = target; scrollTo(0, current); animating = false; raf = null; return; }
+    scrollTo(0, current);
+    raf = requestAnimationFrame(step);
+  }
+  addEventListener("wheel", e => {
+    if (e.ctrlKey || document.body.style.overflow === "hidden") return;
+    if (e.target.closest && e.target.closest(".modal-card,.mega-menu,.mobile-menu,textarea,select")) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1;
+    target = Math.min(maxScroll(), Math.max(0, target + e.deltaY * unit));
+    if (!raf){ animating = true; raf = requestAnimationFrame(step); }
+  }, { passive:false });
+  addEventListener("scroll", () => { if (!animating){ target = current = scrollY; } }, { passive:true });
+  const cancel = () => { if (raf) cancelAnimationFrame(raf); raf = null; animating = false; target = current = scrollY; };
+  addEventListener("touchstart", cancel, { passive:true });
+  addEventListener("keydown", e => { if (["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(e.key)) cancel(); });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest('a[href^="#"],#backTop')) cancel(); });
+})();

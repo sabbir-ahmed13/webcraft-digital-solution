@@ -862,3 +862,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:11px;height:11px}
   .ref-submit{padding:16px 22px}
   .ref-or{margin-top:14px}
 }
+
+/* Expert/FAQ card buttons: width:100% + side margins overflowed and got clipped */
+.expert-card .btn-block,.faq-card .btn-block,.exp-summary .btn-block{width:calc(100% - 64px);box-sizing:border-box}
+@media (max-width:640px){.expert-card .btn-block,.faq-card .btn-block,.exp-summary .btn-block{width:calc(100% - 44px)}}
