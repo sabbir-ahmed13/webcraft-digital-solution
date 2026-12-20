@@ -584,7 +584,9 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0, cols = 0, rows = 0, points = [], raf = 0, running = false, visible = true;
   const R = 175;                 // impulse radius (px)
-  let impulse = null;            // {x, y, start}
+  let impulse = null;            // {x, y, start} dome
+  const ripples = [];            // water ripples {x, y, start, strength}
+  let lastWake = 0, wakeX = -9999, wakeY = -9999;
   let lastUser = 0;              // last pointer interaction time
   let nextAuto = performance.now() + 1400;
 
@@ -621,6 +623,8 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       canvas.dataset.autoPulses = String((+canvas.dataset.autoPulses || 0) + 1);
       nextAuto = now + 1200 + Math.random() * 1800;
     }
+    for (let i = ripples.length - 1; i >= 0; i--)
+      if (now - ripples[i].start > 3000) ripples.splice(i, 1);
     let amp = 0;
     if (impulse) {
       amp = Math.exp(-Math.max(0, now - impulse.start) / 800);
@@ -642,12 +646,30 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
           g = Math.min(1, fall * 1.9) * amp; // intensity for size/colour/lines
         }
       }
+      // water motion: concentric waves roll outward, dots sway in/out
+      // like a pond surface as each wavefront passes, then settle
+      for (const rp of ripples) {
+        const age = Math.max(0, (now - rp.start) / 1000);
+        const dx = p.x - rp.x, dy = p.y - rp.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.01) continue;
+        const front = age * 430;                       // wavefront speed
+        const behind = front - d;                      // >0 inside the ripple
+        if (behind < -60 || behind > 520) continue;
+        const envelope = Math.exp(-age * 1.05) * rp.strength
+          * Math.min(1, Math.max(0, (behind + 60) / 90))        // soft leading edge
+          * Math.exp(-Math.max(0, behind - 60) / 300);          // trailing rings fade
+        const wave = Math.sin(behind * 0.052) * 20 * envelope;  // ~120px wavelength
+        x += (dx / d) * wave;
+        y += (dy / d) * wave * 0.72;
+        g = Math.max(g, Math.abs(Math.sin(behind * 0.052)) * envelope * 0.95);
+      }
       pos[i] = { x, y };
-      glow[i] = g;
+      glow[i] = Math.min(1, g);
     }
     ctx.clearRect(0, 0, W, H);
     // mesh lines ONLY inside the warped disc (none at rest)
-    if (impulse && amp > 0.02) {
+    if ((impulse && amp > 0.02) || ripples.length) {
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -680,6 +702,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     }
     canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
     canvas.dataset.amp = amp.toFixed(3);
+    canvas.dataset.ripples = String(ripples.length);
     raf = requestAnimationFrame(frame);
   }
 
@@ -691,15 +714,31 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     running = true; frame(performance.now()); stop();
   } else {
     start();
-    const onPointer = e => {
+    const heroPoint = e => {
       const rect = hero.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      if (x < 0 || x > rect.width || y < -90 || y > rect.height) return; // header + hero area
-      lastUser = performance.now();
-      trigger(x, Math.max(0, y), lastUser);
+      if (x < 0 || x > rect.width || y < -90 || y > rect.height) return null;
+      return { x, y: Math.max(0, y) };
     };
-    document.addEventListener("pointermove", onPointer, { passive: true });
-    document.addEventListener("pointerdown", onPointer, { passive: true });
+    document.addEventListener("pointermove", e => {
+      const pt = heroPoint(e); if (!pt) return;
+      lastUser = performance.now();
+      trigger(pt.x, pt.y, lastUser);                    // dome tracks mouse
+      // gentle water wake trailing the cursor
+      if (lastUser - lastWake > 140 && Math.hypot(pt.x - wakeX, pt.y - wakeY) > 46) {
+        ripples.push({ x: pt.x, y: pt.y, start: lastUser, strength: 0.38 });
+        if (ripples.length > 14) ripples.shift();
+        lastWake = lastUser; wakeX = pt.x; wakeY = pt.y;
+      }
+    }, { passive: true });
+    document.addEventListener("pointerdown", e => {
+      const pt = heroPoint(e); if (!pt) return;
+      lastUser = performance.now();
+      trigger(pt.x, pt.y, lastUser);
+      ripples.push({ x: pt.x, y: pt.y, start: lastUser, strength: 1 });  // click splash
+      if (ripples.length > 14) ripples.shift();
+      canvas.dataset.splashes = String((+canvas.dataset.splashes || 0) + 1);
+    }, { passive: true });
     new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting;
       if (visible && !document.hidden) start(); else stop();
