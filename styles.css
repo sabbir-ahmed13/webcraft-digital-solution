@@ -842,3 +842,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:11px;height:11px}
 #consultModal .ref-field textarea{min-height:88px}
 #consultModal .lang-toggle{margin-bottom:12px}
 #consultModal .ref-modal{padding-top:38px}
+
+/* Side tab lag fix: transform-only hover (GPU), no padding/letter-spacing layout animation */
+#sideTab{transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s ease;will-change:transform;transform-origin:50% 50%}
+#sideTab:hover{padding:20px 11px;letter-spacing:.22em;transform:translateY(-50%) rotate(180deg) scale(1.08);box-shadow:-10px 0 36px rgba(34,211,238,.65)}

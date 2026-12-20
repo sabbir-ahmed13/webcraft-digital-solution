@@ -728,6 +728,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       return { x, y: Math.max(0, y) };
     };
     document.addEventListener("pointermove", e => {
+      if (e.target.closest && e.target.closest("#sideTab")) return;
       const pt = heroPoint(e); if (!pt) return;
       lastUser = performance.now();
       trigger(pt.x, pt.y, lastUser);                    // dome tracks mouse
