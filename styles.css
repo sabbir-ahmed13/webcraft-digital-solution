@@ -866,3 +866,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:11px;height:11px}
 /* Expert/FAQ card buttons: width:100% + side margins overflowed and got clipped */
 .expert-card .btn-block,.faq-card .btn-block,.exp-summary .btn-block{width:calc(100% - 64px);box-sizing:border-box}
 @media (max-width:640px){.expert-card .btn-block,.faq-card .btn-block,.exp-summary .btn-block{width:calc(100% - 44px)}}
+
+/* Dot cursor everywhere in the site; ring responds on click */
+body.has-cursor,body.has-cursor *{cursor:none!important}
+#cursorDot{transition:box-shadow .2s ease}
+#cursorRing.cursor-down{width:24px;height:24px;margin:-12px;border-color:#22d3ee;background:rgba(34,211,238,.28);box-shadow:0 0 0 6px rgba(34,211,238,.14),0 0 22px rgba(34,211,238,.55)}
+.cursor-pulse{position:fixed;top:0;left:0;width:36px;height:36px;margin:-18px;border:2px solid rgba(34,211,238,.85);border-radius:50%;pointer-events:none;z-index:299;animation:cursorPulse .55s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes cursorPulse{from{transform:translate(var(--px),var(--py)) scale(.55);opacity:.95}to{transform:translate(var(--px),var(--py)) scale(2.4);opacity:0}}

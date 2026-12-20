@@ -913,13 +913,25 @@ document.addEventListener("pointermove", e => {
 (function customCursor(){
   if (reduced || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   const dot = $("#cursorDot"), ring = $("#cursorRing");
-  let x = -100, y = -100, rx = -100, ry = -100;
+  let x = -100, y = -100, rx = -100, ry = -100, down = false;
   document.body.classList.add("has-cursor");
+  const paintDot = () => { dot.style.transform = `translate(${x}px,${y}px) scale(${down ? .65 : 1})`; };
   addEventListener("pointermove", e => {
-    x = e.clientX; y = e.clientY;
-    dot.style.transform = `translate(${x}px,${y}px)`;
+    x = e.clientX; y = e.clientY; paintDot();
     ring.classList.toggle("cursor-hover", !!e.target.closest("a,button,.tilt,input,select,textarea,.chip"));
   }, { passive:true });
+  addEventListener("pointerdown", e => {
+    x = e.clientX; y = e.clientY; down = true; paintDot();
+    ring.classList.add("cursor-down");
+    const pulse = document.createElement("span");
+    pulse.className = "cursor-pulse";
+    pulse.style.setProperty("--px", x + "px"); pulse.style.setProperty("--py", y + "px");
+    document.body.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 600);
+  }, { passive:true });
+  const release = () => { down = false; paintDot(); ring.classList.remove("cursor-down"); };
+  addEventListener("pointerup", release, { passive:true });
+  addEventListener("pointercancel", release, { passive:true });
   (function loop(){ rx += (x - rx) * .16; ry += (y - ry) * .16;
     ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
 })();
