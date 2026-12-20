@@ -583,7 +583,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
   if (!canvas || !hero) return;
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0, cols = 0, rows = 0, points = [], raf = 0, running = false, visible = true;
-  const R = 170;                 // impulse radius (px)
+  const R = 175;                 // impulse radius (px)
   let impulse = null;            // {x, y, start}
   let lastUser = 0;              // last pointer interaction time
   let nextAuto = performance.now() + 1400;
@@ -636,7 +636,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
         const d = Math.hypot(dx, dy);
         if (d < R && d > 0.01) {
           const fall = Math.pow(1 - d / R, 2);
-          const disp = 52 * fall * amp;      // pushed radially outward
+          const disp = 54 * fall * amp;      // pushed radially outward
           x += (dx / d) * disp;
           y += (dy / d) * disp;
           g = Math.min(1, fall * 1.9) * amp; // intensity for size/colour/lines
@@ -655,14 +655,14 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
           if (c + 1 < cols) {
             const g = Math.max(glow[i], glow[i + 1]);
             if (g > 0.03) {
-              ctx.strokeStyle = `rgba(34,211,238,${g * 0.8})`;
+              ctx.strokeStyle = `rgba(34,211,238,${g * 0.95})`;
               ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pos[i + 1].x, pos[i + 1].y); ctx.stroke();
             }
           }
           if (r + 1 < rows) {
             const g = Math.max(glow[i], glow[i + cols]);
             if (g > 0.03) {
-              ctx.strokeStyle = `rgba(34,211,238,${g * 0.8})`;
+              ctx.strokeStyle = `rgba(34,211,238,${g * 0.95})`;
               ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pos[i + cols].x, pos[i + cols].y); ctx.stroke();
             }
           }
@@ -675,7 +675,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       else if (g > 0.12) ctx.fillStyle = `rgba(56,189,248,${0.45 + g * 0.55})`;   // cyan mid
       else ctx.fillStyle = "rgba(148,163,184,0.42)";                               // resting slate dot
       ctx.beginPath();
-      ctx.arc(pos[i].x, pos[i].y, 1.1 + g * 1.3, 0, Math.PI * 2);
+      ctx.arc(pos[i].x, pos[i].y, 1.1 + g * 1.7, 0, Math.PI * 2);
       ctx.fill();
     }
     canvas.dataset.frame = String((+canvas.dataset.frame || 0) + 1);
