@@ -605,7 +605,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
     points = [];
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++)
-        points.push({ x: c * spacing, y: r * spacing });
+        points.push({ x: c * spacing, y: r * spacing, sx: 0, sy: 0, sg: 0 });
     canvas.dataset.points = String(points.length);
     canvas.dataset.spacing = String(spacing);
   }
@@ -630,6 +630,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       amp = Math.exp(-Math.max(0, now - impulse.start) / 800);
       if (amp < 0.015) { impulse = null; amp = 0; }
     }
+    let settling = false;
     const pos = new Array(points.length);
     const glow = new Array(points.length);
     for (let i = 0; i < points.length; i++) {
@@ -653,23 +654,29 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
         const dx = p.x - rp.x, dy = p.y - rp.y;
         const d = Math.hypot(dx, dy);
         if (d < 0.01) continue;
-        const front = age * 430;                       // wavefront speed
+        const front = age * 360;                       // wavefront speed (gentle)
         const behind = front - d;                      // >0 inside the ripple
         if (behind < -60 || behind > 520) continue;
-        const envelope = Math.exp(-age * 1.05) * rp.strength
+        const fadeIn = Math.sin(Math.min(1, age * 2.6) * Math.PI / 2); // smooth start, no pop
+        const envelope = Math.exp(-age * 0.85) * rp.strength * fadeIn
           * Math.min(1, Math.max(0, (behind + 60) / 90))        // soft leading edge
           * Math.exp(-Math.max(0, behind - 60) / 300);          // trailing rings fade
-        const wave = Math.sin(behind * 0.052) * 20 * envelope;  // ~120px wavelength
+        const wave = Math.sin(behind * 0.042) * 15 * envelope;  // ~150px wavelength, soft
         x += (dx / d) * wave;
         y += (dy / d) * wave * 0.72;
-        g = Math.max(g, Math.abs(Math.sin(behind * 0.052)) * envelope * 0.95);
+        g = Math.max(g, Math.abs(Math.sin(behind * 0.042)) * envelope * 0.9);
       }
-      pos[i] = { x, y };
-      glow[i] = Math.min(1, g);
+      // buttery smoothing: dots glide toward the target, never snap
+      p.sx += ((x - p.x) - p.sx) * 0.13;
+      p.sy += ((y - p.y) - p.sy) * 0.13;
+      p.sg += (Math.min(1, g) - p.sg) * 0.13;
+      pos[i] = { x: p.x + p.sx, y: p.y + p.sy };
+      glow[i] = p.sg;
+      if (Math.abs(p.sx) > 0.4 || Math.abs(p.sy) > 0.4) settling = true;
     }
     ctx.clearRect(0, 0, W, H);
     // mesh lines ONLY inside the warped disc (none at rest)
-    if ((impulse && amp > 0.02) || ripples.length) {
+    if ((impulse && amp > 0.02) || ripples.length || settling) {
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -725,8 +732,8 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
       lastUser = performance.now();
       trigger(pt.x, pt.y, lastUser);                    // dome tracks mouse
       // gentle water wake trailing the cursor
-      if (lastUser - lastWake > 140 && Math.hypot(pt.x - wakeX, pt.y - wakeY) > 46) {
-        ripples.push({ x: pt.x, y: pt.y, start: lastUser, strength: 0.38 });
+      if (lastUser - lastWake > 190 && Math.hypot(pt.x - wakeX, pt.y - wakeY) > 60) {
+        ripples.push({ x: pt.x, y: pt.y, start: lastUser, strength: 0.3 });
         if (ripples.length > 14) ripples.shift();
         lastWake = lastUser; wakeX = pt.x; wakeY = pt.y;
       }
