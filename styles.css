@@ -804,3 +804,41 @@ html{scrollbar-width:thin;scrollbar-color:#0ea5e9 #050d26}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:11px;height:11px}
 /* top scroll-progress bar, agency gradient with glowing rounded tip */
 #scrollProgress{height:4px;background:linear-gradient(90deg,#22d3ee,#0ea5e9,#2563eb);border-radius:0 99px 99px 0;box-shadow:0 0 14px rgba(34,211,238,.9),0 2px 10px rgba(37,99,235,.55)}
+
+/* ===== Side tab hover: no mouse-track, slight left upscale ===== */
+#sideTab{transition:padding .35s cubic-bezier(.2,.7,.2,1),letter-spacing .35s ease,box-shadow .35s ease;transform:translateY(-50%) rotate(180deg)}
+#sideTab:hover{padding:24px 16px;letter-spacing:.27em;box-shadow:-10px 0 36px rgba(34,211,238,.65)}
+/* ===== Reference-style quote / consultation forms, agency colors ===== */
+.modal-backdrop{background:rgba(3,7,24,.72);backdrop-filter:blur(10px)}
+.ref-modal{max-width:560px;border-radius:28px;padding:44px 42px 36px;animation:refPop .38s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes refPop{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.ref-modal .modal-close{top:20px;right:20px;width:42px;height:42px;border:0;background:#f1f4fa;color:#0f1c3f;font-size:.95rem;transition:.25s}
+.ref-modal .modal-close:hover{background:var(--grad-btn);color:#fff;transform:rotate(90deg)}
+.ref-eyebrow{color:#0284c7;font-weight:800;font-size:.78rem;letter-spacing:.24em;margin:0 0 14px}
+.ref-modal h3{font-size:1.85rem;line-height:1.22;color:#0b1736;margin:0 0 10px;max-width:440px}
+.ref-modal .modal-sub{color:#7c8aa8;font-size:.98rem;line-height:1.55;margin:0 0 24px}
+.ref-modal .lang-toggle{margin:0 0 16px}
+.ref-form{display:grid;gap:14px}
+.ref-field{display:grid;gap:4px}
+.ref-field input,.ref-field select,.ref-field textarea{font:inherit;width:100%;background:#f4f6fb;border:1.5px solid #e2e8f3;border-radius:13px;padding:15px 18px;color:#0f1c3f;outline:0;transition:border-color .25s,box-shadow .25s,background .25s}
+.ref-field textarea{resize:vertical;min-height:112px}
+.ref-field input::placeholder,.ref-field textarea::placeholder{color:#8b98b3}
+.ref-field input:focus,.ref-field select:focus,.ref-field textarea:focus{border-color:#22d3ee;background:#fff;box-shadow:0 0 0 4px rgba(34,211,238,.16)}
+.ref-field .invalid{border-color:#ef4444!important}
+.ref-field .err{color:#dc2626;font-size:.78rem;font-weight:600;min-height:0}
+.ref-field .err:empty{display:none}
+.ref-select{position:relative}
+.ref-float-label{position:absolute;top:7px;left:18px;font-size:.62rem;font-weight:800;letter-spacing:.14em;color:#0284c7;z-index:1;pointer-events:none}
+.ref-select select{padding-top:24px;padding-bottom:10px;appearance:none;cursor:pointer}
+.ref-select::after{content:"⌄";position:absolute;right:18px;top:16px;color:#7c8aa8;font-size:1.1rem;pointer-events:none}
+.ref-submit{margin-top:8px;width:100%;border:0;cursor:pointer;font:inherit;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(92deg,#06b6d4,#0ea5e9 55%,#2563eb);padding:19px 24px;border-radius:99px;box-shadow:0 14px 34px rgba(14,165,233,.4),inset 0 0 0 2px rgba(255,255,255,.22);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
+.ref-submit:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 20px 42px rgba(14,165,233,.52),inset 0 0 0 2px rgba(255,255,255,.3)}
+.ref-submit:active{transform:translateY(0) scale(.995)}
+.ref-or{display:flex;align-items:center;gap:16px;margin-top:20px}
+.ref-or>span{color:#8b98b3;font-weight:800;font-size:.78rem;letter-spacing:.18em}
+.ref-call{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #dbe4f2;border-radius:99px;padding:11px 20px;font-weight:800;font-size:.82rem;letter-spacing:.04em;color:#0f1c3f;text-decoration:none;transition:.25s}
+.ref-call:hover{border-color:#22d3ee;color:#0284c7;box-shadow:0 8px 22px rgba(34,211,238,.22);transform:translateY(-1px)}
+@media (max-width:640px){.ref-modal{padding:34px 22px 28px;border-radius:24px}.ref-modal h3{font-size:1.5rem}}
+#consultModal .ref-field textarea{min-height:88px}
+#consultModal .lang-toggle{margin-bottom:12px}
+#consultModal .ref-modal{padding-top:38px}

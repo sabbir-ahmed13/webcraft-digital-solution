@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261220g">
+<link rel="stylesheet" href="styles.css?v=20261220h">
 </head>
 <body>
 <div id="preloader" aria-hidden="true"><div class="pre-inner"><div class="logo-mark" data-logo></div><div class="pre-name">Webcraft <span>DIGITAL SOLUTION</span></div><div class="pre-line"><i></i></div></div></div>
@@ -395,44 +395,41 @@
 
 <!-- QUOTE MODAL -->
 <div class="modal-backdrop" id="quoteModal" hidden role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
-  <div class="modal-card">
+  <div class="modal-card ref-modal">
     <button class="modal-close" data-close-quote aria-label="Close quote form">✕</button>
-    <p class="eyebrow dark">REQUEST A QUOTE</p>
-    <h3 id="quoteTitle">Tell us about your project</h3>
-    <p class="modal-sub">Fill this in and we will prepare your enquiry — it is copied for you and Messenger opens so you can paste &amp; send it straight to Webcraft.</p>
-    <form id="quoteForm" novalidate>
-      <label>Your name *<input name="name" type="text" autocomplete="name" placeholder="e.g. Rahim Uddin"><small class="err" data-err="name"></small></label>
-      <label>Phone / WhatsApp *<input name="phone" type="tel" autocomplete="tel" placeholder="e.g. 01XXXXXXXXX"><small class="err" data-err="phone"></small></label>
-      <label>Email (optional)<input name="email" type="email" autocomplete="email" placeholder="you@example.com"><small class="err" data-err="email"></small></label>
-      <label>Service needed
-        <select name="service" id="quoteService"></select>
-      </label>
-      <label>About your project<textarea name="message" rows="4" placeholder="What does your business do? What should the website achieve?"></textarea></label>
-      <button type="submit" class="btn btn-grad btn-block btn-lg">SEND ENQUIRY VIA MESSENGER →</button>
+    <p class="ref-eyebrow">— WEBCRAFT DIGITAL SOLUTION</p>
+    <h3 id="quoteTitle">Get Customized Proposal For Your Project</h3>
+    <p class="modal-sub">Please fill the form correctly to get a project proposal from us.</p>
+    <form id="quoteForm" class="ref-form" novalidate>
+      <div class="ref-field"><input name="name" type="text" autocomplete="name" placeholder="Name *"><small class="err" data-err="name"></small></div>
+      <div class="ref-field"><input name="phone" type="tel" autocomplete="tel" placeholder="Phone *"><small class="err" data-err="phone"></small></div>
+      <div class="ref-field"><input name="email" type="email" autocomplete="email" placeholder="Email"><small class="err" data-err="email"></small></div>
+      <select name="service" id="quoteService" hidden aria-hidden="true" tabindex="-1"></select>
+      <div class="ref-field"><textarea name="message" rows="4" placeholder="To help us understand better, enter a brief description about your project. (optional)"></textarea></div>
+      <button type="submit" class="ref-submit">REQUEST A PROPOSAL <span aria-hidden="true">→</span></button>
       <p class="form-success" id="quoteSuccess" hidden>✓ Your enquiry is copied. Messenger is opening — just paste and send. We will reply there.</p>
+      <div class="ref-or"><span>OR</span><a class="ref-call" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener">💬 MESSAGE US ON MESSENGER</a></div>
     </form>
   </div>
 </div>
 
 <!-- CONSULTATION MODAL (EN / BN) -->
 <div class="modal-backdrop" id="consultModal" hidden role="dialog" aria-modal="true" aria-labelledby="consultTitle">
-  <div class="modal-card">
+  <div class="modal-card ref-modal">
     <button class="modal-close" data-close-consult aria-label="Close consultation form">✕</button>
-    <div class="logo-mark" data-logo></div>
-    <p class="eyebrow dark">FREE CONSULTATION</p>
+    <p class="ref-eyebrow">— WEBCRAFT DIGITAL SOLUTION</p>
     <h3 id="consultTitle">Free Project Consultation</h3>
-    <p class="modal-sub" id="consultSub">Tell us about your project and our team will reach out. Your details are copied and Messenger opens so you can paste &amp; send.</p>
+    <p class="modal-sub" id="consultSub">Tell us about your project and our team will reach out within 24 hours.</p>
     <div class="lang-toggle" role="group" aria-label="Language"><button type="button" class="lang-btn active" data-lang="en">English</button><button type="button" class="lang-btn" data-lang="bn">বাংলা</button></div>
-    <form id="consultForm" novalidate>
-      <label><span><span data-i18n="name">Your name</span> *</span><input name="name" type="text" autocomplete="name" placeholder="e.g. Rahim Uddin"><small class="err" data-err="cname"></small></label>
-      <label><span><span data-i18n="phone">Phone / WhatsApp</span> *</span><input name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX"><small class="err" data-err="cphone"></small></label>
-      <label><span data-i18n="email">Email (optional)</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label><span data-i18n="service">Select service</span><select name="service" id="consultService"></select></label>
-      <label><span data-i18n="message">Message</span><textarea name="message" rows="3" placeholder="What does your business do?"></textarea></label>
-      <button type="submit" class="btn btn-grad btn-block btn-lg" data-i18n="submit">SUBMIT — SEND VIA MESSENGER →</button>
+    <form id="consultForm" class="ref-form" novalidate>
+      <div class="ref-field"><input name="name" type="text" autocomplete="name" placeholder="Name" data-i18n-ph="name"><small class="err" data-err="cname"></small></div>
+      <div class="ref-field"><input name="phone" type="tel" autocomplete="tel" placeholder="Phone" data-i18n-ph="phone"><small class="err" data-err="cphone"></small></div>
+      <div class="ref-field"><input name="email" type="email" autocomplete="email" placeholder="Email *" data-i18n-ph="email"><small class="err" data-err="cemail"></small></div>
+      <div class="ref-field ref-select"><span class="ref-float-label"><span data-i18n="serviceLabel">SERVICE</span> *</span><select name="service" id="consultService"></select><small class="err" data-err="cservice"></small></div>
+      <div class="ref-field"><textarea name="message" rows="4" placeholder="Message" data-i18n-ph="message"></textarea></div>
+      <button type="submit" class="ref-submit"><span data-i18n="submit">SUBMIT</span> <span aria-hidden="true">→</span></button>
       <p class="form-success" id="consultSuccess" hidden>✓ Copied. Messenger is opening — just paste and send.</p>
-      <p class="modal-or">OR</p>
-      <a class="btn btn-navy btn-block" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" data-i18n="direct">Message us directly on Messenger</a>
+      <div class="ref-or"><span>OR</span><a class="ref-call" href="https://m.me/webcraftdigitalsolution" target="_blank" rel="noopener" data-i18n="direct">💬 MESSAGE US ON MESSENGER</a></div>
     </form>
   </div>
 </div>
@@ -457,6 +454,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261220g"></script>
+<script src="app.js?v=20261220h"></script>
 </body>
 </html>

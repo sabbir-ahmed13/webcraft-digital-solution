@@ -782,7 +782,7 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
   $$(".split-text").forEach(h=>io.observe(h));
   if(reduced || !fine) return;
   /* magnetic pull: primary buttons + floating buttons */
-  $$(".magnetic, .float-btn, #sideTab, .btn-grad, .btn-navy").forEach(el=>{ el.classList.add("magnetic");
+  $$(".magnetic, .float-btn, .btn-grad, .btn-navy").forEach(el=>{ el.classList.add("magnetic");
     el.addEventListener("mousemove",e=>{ const r=el.getBoundingClientRect();
       const x=(e.clientX-r.left-r.width/2)/r.width, y=(e.clientY-r.top-r.height/2)/r.height;
       el.style.transform=`translate(${x*10}px,${y*8}px)`; });
@@ -811,10 +811,10 @@ setTimeout(() => $("#preloader").classList.add("done"), 2500); // safety
 
 /* consultation popup (EN/BN) — reference has proposal + consultation popups */
 const consultModal = $("#consultModal"), consultForm = $("#consultForm");
-$("#consultService").innerHTML = serviceOptions.map(o => `<option>${esc(o)}</option>`).join("");
+$("#consultService").innerHTML = `<option value="">Select Service</option>` + serviceOptions.map(o => `<option>${esc(o)}</option>`).join("");
 const I18N = {
-  en:{title:"Free Project Consultation",sub:"Tell us about your project and our team will reach out. Your details are copied and Messenger opens so you can paste & send.",name:"Your name",phone:"Phone / WhatsApp",email:"Email (optional)",service:"Select service",message:"Message",submit:"SUBMIT — SEND VIA MESSENGER →",direct:"Message us directly on Messenger"},
-  bn:{title:"ফ্রি আইটি কনসালটেন্সি পেতে আপনার তথ্য প্রদান করুন",sub:"আপনার প্রজেক্ট সম্পর্কে জানান, আমাদের টিম যোগাযোগ করবে। তথ্য কপি হয়ে Messenger খুলবে — পেস্ট করে পাঠিয়ে দিন।",name:"নাম",phone:"ফোন নাম্বার",email:"ইমেইল (ঐচ্ছিক)",service:"সার্ভিস সিলেক্ট করুন",message:"বার্তা",submit:"সাবমিট — Messenger-এ পাঠান →",direct:"সরাসরি Messenger-এ মেসেজ করুন"}
+  en:{title:"Free Project Consultation",sub:"Tell us about your project and our team will reach out within 24 hours.",name:"Name",phone:"Phone",email:"Email *",serviceLabel:"SERVICE",message:"Message",submit:"SUBMIT",direct:"💬 MESSAGE US ON MESSENGER"},
+  bn:{title:"ফ্রি আইটি কনসালটেন্সি পেতে আপনার তথ্য প্রদান করুন",sub:"আপনার প্রজেক্ট সম্পর্কে জানান, আমাদের টিম ২৪ ঘণ্টার মধ্যে যোগাযোগ করবে।",name:"নাম",phone:"ফোন",email:"ইমেইল *",serviceLabel:"সার্ভিস",message:"বার্তা",submit:"সাবমিট",direct:"💬 Messenger-এ মেসেজ করুন"}
 };
 let consultLang = "en";
 function setConsultLang(lang){
@@ -822,6 +822,7 @@ function setConsultLang(lang){
   const t = I18N[lang];
   $("#consultTitle").textContent = t.title; $("#consultSub").textContent = t.sub;
   $$("#consultModal [data-i18n]").forEach(el => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
+  $$("#consultModal [data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; if (t[k]) el.placeholder = t[k]; });
   $$(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   consultModal.classList.toggle("bn", lang === "bn");
 }
@@ -834,15 +835,19 @@ consultModal.addEventListener("click", e => { if (e.target === consultModal) clo
 consultForm.addEventListener("submit", async e => {
   e.preventDefault();
   const f = consultForm.elements, errors = {};
-  if (!f.name.value.trim()) errors.cname = consultLang === "bn" ? "নাম লিখুন।" : "Please enter your name.";
-  if (!/^[+\d][\d\s-]{6,}$/.test(f.phone.value.trim())) errors.cphone = consultLang === "bn" ? "সঠিক ফোন নাম্বার লিখুন।" : "Please enter a valid phone number.";
+  if (f.phone.value.trim() && !/^[+\d][\d\s-]{6,}$/.test(f.phone.value.trim())) errors.cphone = consultLang === "bn" ? "সঠিক ফোন নাম্বার লিখুন।" : "Please enter a valid phone number.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) errors.cemail = consultLang === "bn" ? "সঠিক ইমেইল লিখুন।" : "Please enter a valid email.";
+  if (!f.service.value) errors.cservice = consultLang === "bn" ? "সার্ভিস সিলেক্ট করুন।" : "Please select a service.";
   consultForm.querySelector('[data-err="cname"]').textContent = errors.cname || "";
   consultForm.querySelector('[data-err="cphone"]').textContent = errors.cphone || "";
-  f.name.classList.toggle("invalid", !!errors.cname); f.phone.classList.toggle("invalid", !!errors.cphone);
+  consultForm.querySelector('[data-err="cemail"]').textContent = errors.cemail || "";
+  consultForm.querySelector('[data-err="cservice"]').textContent = errors.cservice || "";
+  f.phone.classList.toggle("invalid", !!errors.cphone); f.email.classList.toggle("invalid", !!errors.cemail); f.service.classList.toggle("invalid", !!errors.cservice);
   if (Object.keys(errors).length) return;
   const text = ["Assalamu alaikum Webcraft Digital Solution! I would like a free consultation.",
-    `Name: ${f.name.value.trim()}`, `Phone/WhatsApp: ${f.phone.value.trim()}`,
-    ...(f.email.value.trim() ? [`Email: ${f.email.value.trim()}`] : []),
+    ...(f.name.value.trim() ? [`Name: ${f.name.value.trim()}`] : []),
+    ...(f.phone.value.trim() ? [`Phone/WhatsApp: ${f.phone.value.trim()}`] : []),
+    `Email: ${f.email.value.trim()}`,
     `Service: ${f.service.value}`,
     ...(f.message.value.trim() ? [`Message: ${f.message.value.trim()}`] : [])].join("\n");
   try { await navigator.clipboard.writeText(text); } catch {
